@@ -6,6 +6,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - `original/` — stock efog shells (`FDM_shell.step` top, `FDM_bottom.step` bottom). Read-only reference.
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Motherboard is rev7 (`trackball.kicad_pcb` in that repo is rev10; outline and encoder FPC are close enough to use as reference); stock encoder board `encoders-upgrade/encoders_upgrade.kicad_pcb` (EC05E encoder + 8P 0.5 mm FPC).
 - Repo root — our outputs: `top_side_roller.step`, `bottom_side_roller.step`, `side_roller_d*.step`, `ttc_encoder_daughter.kicad_*`.
+- `ref/efog_bottom_assembled_*.jpg` — photos of an assembled stock bottom (rev7 board, stock encoders): the two PAW3395 sensor boards, BTUs and FPC routing to the motherboard as built. Sensor and FPC connection match our design.
 - `todo.md` — open work. Read before starting; tick items when done.
 - `spec.md` — dimensions of the parts we buy or reuse (encoder, fasteners, FPC connector, self-tap hole). Read before modelling a fit, a hole, or a footprint.
 
