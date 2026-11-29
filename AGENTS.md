@@ -8,6 +8,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - Repo root — our outputs: `top_side_roller.step`, `bottom_side_roller.step`, `side_roller_d*.step`, `ttc_encoder_daughter.kicad_*`.
 - `ref/efog_bottom_assembled_*.jpg` — photos of an assembled stock bottom (rev7 board, stock encoders): the two PAW3395 sensor boards, BTUs and FPC routing to the motherboard as built. Sensor and FPC connection match our design.
 - `todo.md` — open work. Read before starting; tick items when done.
+- `CODING_STANDARDS.md` — design rules from the user's decisions. Tell every reviewer of a geometry or PCB change to read it and apply it.
 - `spec.md` — dimensions of the parts we buy or reuse (encoder, fasteners, FPC connector, self-tap hole). Read before modelling a fit, a hole, or a footprint.
 
 ## Scope
@@ -28,6 +29,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - CAD: use the `cad` skill. PCB: use the `pcb` skill.
 - KiCad is 9.0 (`CAD_KICAD_CLI=/usr/bin/kicad-cli`) for DRC, ERC, zone refill, and exports. cad's nightly (needed for `kicad_pcb.edit`) does not run here (glibc 2.35 < 2.36), so edit `.kicad_pcb` / `.kicad_sch` as text and keep them in KiCad 9 format.
 - Measure fits against `original/` and `endgame_motherboard_3d.step`; report clearances in mm.
+- Probe STEP geometry with `.agents/tools/probe.py` (local, untracked) before writing a one-off script: sections, line intervals, nearby faces, distance and overlap, free travel, diff, symmetry. Several queries share one load; run it with `-h` for usage.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - CAD scripts: OCCT is single-core. Time one pass before looping booleans, checks, or defeatures; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
 - Fix faulty geometry at the modelling step that made it (extend tools past coplanar faces, set a fuzzy value); run `BRepAlgoAPI_Check` once, at the end.

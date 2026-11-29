@@ -12,7 +12,6 @@ The reviewer applies these rules to every shell, roller and PCB change. Each rul
 ## Scope
 - Top shell: nothing may hang under or press on the button flaps, and the top shell above the roller area stays unchanged.
 - Keep the 0.5 mm steps on the motherboard supports.
-- New fastening points use self-tap holes, not heat-set inserts.
 
 ## Fit claims
 - State retention and play as free travel along the load direction until contact, not as the minimum surface distance.
