@@ -29,7 +29,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - CAD: use the `cad` skill. PCB: use the `pcb` skill.
 - KiCad is 9.0 (`CAD_KICAD_CLI=/usr/bin/kicad-cli`) for DRC, ERC, zone refill, and exports. cad's nightly (needed for `kicad_pcb.edit`) does not run here (glibc 2.35 < 2.36), so edit `.kicad_pcb` / `.kicad_sch` as text and keep them in KiCad 9 format.
 - Measure fits against `original/` and `endgame_motherboard_3d.step`; report clearances in mm.
-- Probe STEP geometry with `.agents/tools/probe.py` (local, untracked) before writing a one-off script: sections, line intervals, nearby faces, distance and overlap, free travel, diff, symmetry. Several queries share one load; run it with `-h` for usage.
+- Probe STEP geometry with `.agents/tools/probe.py` before writing a one-off script: sections, line intervals, nearby faces, distance and overlap, free travel, diff, symmetry. Several queries share one load; run it with `-h` for usage.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - CAD scripts: OCCT is single-core. Time one pass before looping booleans, checks, or defeatures; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
 - Fix faulty geometry at the modelling step that made it (extend tools past coplanar faces, set a fuzzy value); run `BRepAlgoAPI_Check` once, at the end.
