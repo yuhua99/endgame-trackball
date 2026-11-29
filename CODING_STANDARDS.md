@@ -1,0 +1,20 @@
+# Design standards
+
+The reviewer applies these rules to every shell, roller and PCB change. Each rule records a decision the user made. Flag any change that breaks one.
+
+## Appearance
+- Do not cut or fill a clean continuous face or curve to clear a part. When a part clashes in an area we did not change, first compare against the stock shell and check the part placement; only then consider changing the shell.
+- No relief slots or extra flexures. A snap fit flexes through the compliance of an existing wall.
+- Nothing odd on the exterior wall: no steps, notches or patches. New faces meet their neighbours either coplanar or along a deliberate edge, with no steps under 0.1 mm.
+- Fix a self-intersection by rebuilding the feature that made it. A fill or cut that looks discontinuous is rejected.
+- Keep the front / Type-C area simple and symmetric left to right.
+
+## Scope
+- Top shell: nothing may hang under or press on the button flaps, and the top shell above the roller area stays unchanged.
+- Keep the 0.5 mm steps on the motherboard supports.
+- New fastening points use self-tap holes, not heat-set inserts.
+
+## Fit claims
+- State retention and play as free travel along the load direction until contact, not as the minimum surface distance.
+- A snap fit names the member that flexes. The press path must not need a rigid member to deform.
+- A press or snap fit keeps a positive grip across MJF tolerance on both mating parts; assume ±0.2 mm on each.
