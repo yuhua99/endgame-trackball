@@ -6,6 +6,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - `original/` — stock efog shells (`FDM_shell.step` top, `FDM_bottom.step` bottom). Read-only reference.
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Motherboard is rev7 (`trackball.kicad_pcb` in that repo is rev10; outline and encoder FPC are close enough to use as reference); stock encoder board `encoders-upgrade/encoders_upgrade.kicad_pcb` (EC05E encoder + 8P 0.5 mm FPC).
 - Repo root — our outputs: `top_side_roller.step`, `bottom_side_roller.step`, `side_roller_d*.step`, `ttc_encoder_daughter.kicad_*`.
+- `paw3395_sensor_boards_3d.step` — both PAW3395 sensor boards on the bottom-shell mounts. The board outline comes from `paw3395-upgrade/paw3395-bb.kicad_pcb`, with the screw holes on its Cmts.User circles. The chip is from SkreeCustomKeyboards/PAW3395-Board `3395 JST-SH.step` (CERN-OHL-S). The lens is moddoMOUSE-3D `Misc/STEP/Sensor_Lens_L0AE.STEP` (no license stated). SMD parts and the FPC connector are boxes.
 - `ref/efog_bottom_assembled_*.jpg` — photos of an assembled stock bottom (rev7 board, stock encoders): the two PAW3395 sensor boards, BTUs and FPC routing to the motherboard as built. Sensor and FPC connection match our design.
 - `todo.md` — open work. Read before starting; tick items when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Tell every reviewer of a geometry or PCB change to read it and apply it.
