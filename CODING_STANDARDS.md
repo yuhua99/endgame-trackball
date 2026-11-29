@@ -4,13 +4,13 @@ The reviewer applies these rules to every shell, roller and PCB change. Each rul
 
 ## Appearance
 - Do not cut or fill a clean continuous face or curve to clear a part. When a part clashes in an area we did not change, first compare against the stock shell and check the part placement; only then consider changing the shell.
-- No relief slots or extra flexures. A snap fit flexes through the compliance of an existing wall.
+- Snap fits: no relief slots or extra flexures; a snap fit flexes through the compliance of an existing wall.
 - Nothing odd on the exterior wall: no steps, notches or patches. New faces meet their neighbours either coplanar or along a deliberate edge, with no steps under 0.1 mm.
 - Fix a self-intersection by rebuilding the feature that made it. A fill or cut that looks discontinuous is rejected.
 - Keep the front / Type-C area simple and symmetric left to right.
 
 ## Scope
-- Top shell: nothing may hang under or press on the button flaps, and the top shell above the roller area stays unchanged.
+- Top shell: each button hangs only on its double-leaf flexures; nothing else may hang under or press on the buttons. Bottom-shell parts (rollers, daughter PCBs) keep clear of the buttons and flexures.
 - Keep the 0.5 mm steps on the motherboard supports.
 
 ## Fit claims
