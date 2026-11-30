@@ -14,12 +14,11 @@
 - [x] Bottom-shell assembly check, step 2: PAW3395 sensor board 3D (board, sensor, lens) placed on the bottom-shell sensor mount.
 - [x] Sensor boards vs bottom shell: chip-edge pit widened and lengthened past each PAW3395 (A2), FPC-end post lobe shrunk to r4.45, left flat 0.55 in (B1), right board corner pocket (stock r2.9) carried through the groove end (C3); no overlaps left.
 - [ ] Top-shell flexures, redo from `36c807c` (the `e69aa90` build is rejected: steps in the slot at the ball ring and the +Y outer edge where the old skin bridges were cut out with straight boxes; old hinges left on the −Y side buttons and old/new overlapping; new hinges sticking out of the shell; +Y side buttons' pairs shifted into the corner, diagonal pair fused to the frame, triangular rib-trimmed posts). Same leaf rules: 0.6 mm leaves at reference width and length, leaf gap 1.4 mm, left and right identical. No pressed-travel or leaf-deflection check (the switches sit under the button posts). Show the figure of each step to the user before the next.
-  - [ ] 1. Inventory of every old skin bridge and side hinge on all 8 buttons (plan + sections).
-  - [ ] 2. Cut the buttons free with a continuous 0.9 mm slot that follows each button outline (no box patches, no frame-protection prisms); remove all old hinge material, keep only the switch nubs. Check: 1 frame + 8 buttons, nothing crosses a slot, top surface differs from the stock layout only at the slots.
-  - [ ] 3. Keep-out map under the buttons: motherboard parts, BAT, USB-C, rollers, daughter PCBs, screw bosses, ribs, with heights.
-  - [ ] 4. Hinge layout from the reference positions, re-laid by hand where they clash (no rigid footprint shifts); plan figure for the user to approve.
-  - [ ] 5. Build leaves and rectangular posts (no section-trimmed posts). Check: every new part inside the shell envelope, each leaf touches nothing along its span except its two posts, rest clearances as before.
-  - [ ] 6. Export, read back, one `BRepAlgoAPI_Check`, reviewer, commit.
+  - [ ] 1. Cut the buttons free with a continuous 0.9 mm slot that follows each button outline (no box patches, no frame-protection prisms); remove all old hinge material, keep only the switch nubs; frame structures the cut severs (bosses, struts, stops below the buttons) go back to the frame, with a section figure for the user. Check: 1 frame + 8 buttons, nothing crosses a slot, top surface differs from the stock layout only at the slots.
+  - [ ] 2. Keep-out map under the buttons: motherboard parts, BAT, USB-C, rollers, daughter PCBs, screw bosses, ribs, with heights.
+  - [ ] 3. Hinge layout from the reference positions, re-laid by hand where they clash (no rigid footprint shifts); plan figure for the user to approve.
+  - [ ] 4. Build leaves and rectangular posts (no section-trimmed posts). Check: every new part inside the shell envelope, each leaf touches nothing along its span except its two posts, rest clearances as before.
+  - [ ] 5. Export, read back, one `BRepAlgoAPI_Check`, reviewer, commit.
 - [ ] Top-shell flexures: MJF test print of the 0.6 mm leaves and the button posts before ordering the shell.
 - [ ] Bottom-shell assembly check, step 3: bottom shell + both rollers + both daughter PCBs + main PCB + sensor board; interference report and renders.
 - [ ] Before fab: export Gerbers, drill files and PCB STEP for JLCPCB with kicad-cli, and run a final interference check of top shell, bottom shell, rollers and daughter PCB.
