@@ -32,6 +32,7 @@ Draw with the `cad` skill's server, crop and lay out with the scripts here, then
    - any set of pictures, two per row: `python S/sheet.py out.png '標題' '標籤=a.png' '標籤=b.png' ...`
    - Run both with `uv run -q --with pillow python`.
    - Every comparison puts BEFORE and AFTER in one image. Proposals use three views per option, and never offer an all-sharp-corner option.
+   - Every zoomed picture or section shares its sheet with a locator: the whole part in top view, a red box around the zoomed area, and the orientation labelled (+Y / USB-C side). A zoom the user cannot place is useless.
 5. **Look first**: open the sheet with `read` and check it shows the point. Numbers come from geometry, never from a picture.
 6. **Show** on the client the user is on:
    - Mac: `timeout 40 rex open /tmp/endgame/share/<sheet>.png`. `waiting to reconnect` means the Mac is offline: give the path instead.
