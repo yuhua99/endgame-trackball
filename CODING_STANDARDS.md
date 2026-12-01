@@ -10,7 +10,8 @@ The reviewer applies these rules to every shell, roller and PCB change. Each rul
 - Keep the front / Type-C area simple and symmetric left to right.
 
 ## Scope
-- Top shell: each button hangs only on its double-leaf flexures; nothing else may hang under or press on the buttons. Bottom-shell parts (rollers, daughter PCBs) keep clear of the buttons and flexures.
+- Top shell: each button hangs only on its double-leaf flexures; nothing else may hang under or press on the buttons.
+- Top-shell flexures follow the tested reference compliant shell (`/win_mnt/endgame-top-shell/reference_compliant.step`): keep each leaf's position, direction and length. Resolve a real clash with the smallest slide or sideways move; never rotate a leaf without the user's approval. Bottom-shell parts (rollers, daughter PCBs) keep clear of the buttons and flexures.
 - Keep the 0.5 mm steps on the motherboard supports.
 
 ## Fit claims
