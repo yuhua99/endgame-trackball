@@ -22,7 +22,7 @@ Stock efog hardware, reused.
 - Magnet Ø4×2.
 
 ## M2 self-tap hole
-Trilobe hole for an M2 screw tapping directly into MJF PA12, copied from the BTU-base screw holes in `bottom_side_roller.step` (e.g. at X −23.7, Y 16.0): inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.
+Trilobe hole for an M2 screw tapping directly into MJF PA12, copied from the BTU-base screw holes in `shell/bottom_side_roller.step` (e.g. at X −23.7, Y 16.0): inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.
 
 ## Daughter PCB
 - FR-4, 1.6 mm, JLCPCB.
