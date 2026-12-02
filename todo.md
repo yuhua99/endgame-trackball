@@ -24,5 +24,14 @@
   - [ ] 4. Build leaves and rectangular posts (no section-trimmed posts). Check: every new part inside the shell envelope, each leaf touches nothing along its span except its two posts, rest clearances as before.
   - [ ] 5. Export, read back, one `BRepAlgoAPI_Check`, reviewer, commit.
 - [ ] Top-shell flexures: MJF test print of the 0.6 mm leaves and the button posts before ordering the shell.
+- [ ] Top-shell skin: replace the top surface with proposal G1, chosen by the user. Previews in `/tmp/endgame/skin/` (`combo3.py`); `shell/skin/v1_fit10x12/` keeps the 10×12 fit of the current skin for reference. G1: profile revolved about the ball centre (0, −6.9), ring r 28 at z 24.2, outward slope 0.25 with 0.004/mm curvature; 1° lift toward +Y starting at the ball-centre line, faded out between 3 and 12 mm from the outline; flat frame at z 20.9 blended in over 12 mm from the outline; R4 outer edge; plan outline unchanged (front corners R15, back R20). Run step 6 only after the top-shell flexures are committed, on that file.
+  - [ ] 1. G1 build123d script in `shell/skin/g1/`, parameters at the top; fit error under 0.05 mm.
+  - [ ] 2. Height-difference map, new skin minus current skin; the user settles the frame height (20.9 proposed, 0.5 mm above the current +Y side) and whether thickened buttons stay solid.
+  - [ ] 3. Where the new skin is lower: remaining wall over bosses, flexures and ribs; clearance to the motherboard parts and USB-C.
+  - [ ] 4. Ball opening: redraw the ring lip on the new skin (G1's far-side ring is about 1 mm above the current lip); keep the ball gap.
+  - [ ] 5. Boolean trial on a crop of the main solid (`BRepAlgoAPI_Check` reports about 50 self-intersections); fix those first if the trial fails.
+  - [ ] 6. Swap the skin on the frame and all 8 buttons; re-cut the slots through added material at their current width.
+  - [ ] 7. Checks: sections, deviation, symmetry, validity, interference with the bottom shell, ball and motherboard, button travel, MJF printing DFM; before/after figures for the user.
+  - [ ] 8. Reviewer, commit.
 - [ ] Bottom-shell assembly check, step 3: bottom shell + both rollers + both daughter PCBs + main PCB + sensor board; interference report and renders.
 - [ ] Before fab: export Gerbers, drill files and PCB STEP for JLCPCB with kicad-cli, and run a final interference check of top shell, bottom shell, rollers and daughter PCB.
