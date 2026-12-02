@@ -10,6 +10,8 @@ LIFT_DEG, LIFT_SOFT = 1.0, 8.0
 LIFT_FADE = (3.0, 12.0)
 FRAME_Z, FRAME_BLEND = 20.9, 12.0
 EDGE_R = 4.0
+LIP_BEZIER = [(26.677938, 19.3004), (26.963257, 20.76419), (27.429534, 22.227981), (27.854034, 23.691771)]
+LIP_ROUND = 0.3
 Z_BOTTOM, Z_TOP = 10.0, 32.0
 
 FRONT_Y, BACK_Y, SIDE_X = 48.25, -53.6, 45.15
@@ -146,13 +148,25 @@ def skin_face():
     return bd.Face(BRepBuilderAPI_MakeFace(surf, 1e-7).Face())
 
 
+def ball_opening():
+    (r0, z0), (r2, z2), (r3, z3) = LIP_BEZIER[0], LIP_BEZIER[2], LIP_BEZIER[3]
+    rt = r3 + (r3 - r2) / (z3 - z2) * (Z_TOP - z3)
+    p = lambda r, z: (BALL[0] + r, BALL[1], z)
+    wire = bd.Wire([bd.Bezier(*[p(r, z) for r, z in LIP_BEZIER]), bd.Line(p(r3, z3), p(rt, Z_TOP)), bd.Line(p(rt, Z_TOP), p(0, Z_TOP)),
+                    bd.Line(p(0, Z_TOP), p(0, z0)), bd.Line(p(0, z0), p(r0, z0))])
+    return bd.revolve(bd.Face(wire), bd.Axis((BALL[0], BALL[1], 0), (0, 0, 1)))
+
+
 def envelope():
     prism = bd.extrude(outline().moved(bd.Location((0, 0, Z_BOTTOM))), Z_TOP - Z_BOTTOM)
     face = skin_face()
     parts = prism.split(face, keep=bd.Keep.BOTH)
     env = min((s for p in parts for s in p.solids()), key=lambda s: s.center().Z)
     top = max((f for f in env.faces() if f.geom_type == bd.GeomType.BSPLINE), key=lambda f: f.area)
-    return env.fillet(EDGE_R, top.edges())
+    env = env.fillet(EDGE_R, top.edges()) - ball_opening()
+    lip_top = [e for e in env.edges() if e.bounding_box().min.Z > LIP_BEZIER[-1][1] + 0.1 and e.bounding_box().size.X > 2 * LIP_BEZIER[0][0]]
+    assert len(lip_top) == 1, len(lip_top)
+    return env.fillet(LIP_ROUND, lip_top)
 
 
 @model
