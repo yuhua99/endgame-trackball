@@ -78,8 +78,8 @@ def basis(t, n, lo, hi, p=3):
     return B, k
 
 
-def bases(x, y):
-    (nu, nv), (xl, xh, yl, yh) = POLES, DOMAIN
+def bases(x, y, poles=POLES):
+    (nu, nv), (xl, xh, yl, yh) = poles, DOMAIN
     return basis(x, nu, xl, xh), basis(y, nv, yl, yh)
 
 
@@ -89,8 +89,8 @@ def grid(step):
     return gx.ravel(), gy.ravel()
 
 
-def smoothing_rows():
-    nu, nv = POLES
+def smoothing_rows(poles=POLES):
+    nu, nv = poles
     idx = np.arange(nu * nv).reshape(nu, nv)
     rows = []
     for a, b, c in [(idx[:, :-2], idx[:, 1:-1], idx[:, 2:]), (idx[:-2], idx[1:-1], idx[2:])]:
@@ -117,12 +117,11 @@ def fit():
     return c.reshape(POLES), ku, kv
 
 
-def skin_face():
+def bspline_face(c, ku, kv):
     from OCP.Geom import Geom_BSplineSurface
     from OCP.collections import Array2_gp_Pnt, Array1_double, Array1_int
     from OCP.gp import gp_Pnt
     from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
-    c, ku, kv = fit()
     nu, nv = c.shape
     gu = [sum(ku[i + 1:i + 4]) / 3 for i in range(nu)]
     gv = [sum(kv[j + 1:j + 4]) / 3 for j in range(nv)]
@@ -140,12 +139,19 @@ def skin_face():
         return K, M
 
     (Ku, Mu), (Kv, Mv) = knots(ku), knots(kv)
-    surf = Geom_BSplineSurface(P, Ku, Kv, Mu, Mv, 3, 3)
+    return bd.Face(BRepBuilderAPI_MakeFace(Geom_BSplineSurface(P, Ku, Kv, Mu, Mv, 3, 3), 1e-7).Face())
+
+
+def skin_face():
+    from OCP.BRep import BRep_Tool
+    from OCP.gp import gp_Pnt
+    face = bspline_face(*fit())
+    surf = BRep_Tool.Surface_s(face.wrapped)
     xs, ys = np.meshgrid(np.linspace(-40, 40, 9), np.linspace(-50, 45, 9))
     gap = max(surf.Value(float(u), float(v)).Distance(gp_Pnt(float(u), float(v), float(skin_z(np.array(u), np.array(v)))))
               for u, v in zip(xs.ravel(), ys.ravel()) if dist_in(np.array(u), np.array(v)) >= 0 and math.hypot(u - BALL[0], v - BALL[1]) >= RING_R)
     assert gap < MAX_ERR, gap
-    return bd.Face(BRepBuilderAPI_MakeFace(surf, 1e-7).Face())
+    return face
 
 
 def ball_opening():
