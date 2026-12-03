@@ -1,8 +1,8 @@
 # Manufacturing checks: the result, the review, a redesign
 
 Read this file for a manufacturing check's result in full, a shop's own limits, a review or a
-redesign. It is what every process shares: SKILL.md's [Can it be made?](../SKILL.md#can-it-be-made)
-says when a check runs, and each process's reference what is particular to it.
+redesign. SKILL.md's [Can it be printed?](../SKILL.md#can-it-be-printed) says when a check runs, and
+[3D printing](manufacturing-printing.md) what is particular to printing.
 
 - [The check](#the-check)
 - [A shop's own limits](#a-shops-own-limits)
@@ -16,8 +16,8 @@ A model, a STEP or an xbf is measured exactly, each finding at a face or edge re
 GLB) as triangles, each finding at `x, y, z` in millimetres.
 
 Check a part by its own id: each part model has its own document. An assembly's check judges every
-part as it stands there, and a part used several times each way it stands (a print's overhangs and a
-molding's draft turn with it): an occurrence turned another way has findings of its own, at its own
+part as it stands there, and a part used several times each way it stands (a print's overhangs turn
+with it): an occurrence turned another way has findings of its own, at its own
 ref, and the totals count every occurrence.
 
 In a check script the same check is `cad.model.dfm(handle, ...)`, `cad.step.dfm(path, process=...)`
@@ -38,14 +38,12 @@ figures and cite it. Where two specifications conflict, record both rather than 
 
 ## Read the result
 
-`cad model dfm "$ID" --tools 3,6,10`, on a plate whose pocket corners are 0.5 mm:
+`cad model dfm "$ID" --process printing --technology mjf --material nylon`, on a 0.4 mm plate:
 
 ```text
-error: cnc.internal_corner_radius, 4 place(s). Hint: radius the corner to at least 1.5 mm, the smallest tool's radius, or add a smaller tool. Source: Protolabs Network (Hubs), How to design parts for CNC machining.
-  plate/plate/face 3: internal corner radius 0.5 mm is under the 1.5 mm minimum (8 mm tall, a corner of the cavity at plate/plate/face 14)
-  ...
-info: material_declared at bodies: material aluminum, read from the part's declared material (Alu_G6061_T6): give --material to judge another
-FAILED 6c29e879-9e27-55ce-9cc9-1863a83e2a95: 4 error(s), 4 warning(s); cnc 3-axis milling: 1 part(s), 48001.7 mm3, 1 setup(s), 1 pockets; failed: cnc.internal_corner_radius x4
+error: printing.wall_unsupported at plate/plate/face 5: unsupported wall thickness 0.4 mm is under the 1 mm minimum Hint: thicken it to at least 1 mm, or join it to the part on a second side. Source: Protolabs Network (Hubs), DFM tips for 3D printed parts with thin walls.
+info: rules_general at rules: the verdicts are cad general rules (version 2026-11-10): general practice drawn from published design guides, and cad's own floors where no guide states a limit (each labelled by its source), no shop's limits Hint: for a named shop, compare the measurements with its own published limits
+FAILED 63b81bc4-b3ea-59d2-804f-a3b619a835ac: 1 error(s); printing mjf: 240 mm3, 1 body(ies); overhangs under 0 deg 0 mm2; walls min 0.4, p05 0.4, median 0.4 mm; support ~0 mm3; failed: printing.wall_unsupported x1
 ```
 
 A failing rule is said once, with its hint and its source, then a line for each feature at its ref;
@@ -94,7 +92,7 @@ why nothing was judged, not that the part fails.
   says so (`cad, its own figure: ...`): report it as that, never as a guide's.
 - **Facts.** A code that is no rule's is a fact or an assumption the figures call for:
   `process_declared` and `material_declared` (read from the part), an option the check assumed
-  (`cnc.material_assumed`, `resin_unknown`, `sheet.k_factor_assumed`: report it), `several_solids`
+  (`resin_unknown`: report it), `several_solids`
   (a warning: one part of several solids, its message saying how the process read them) and
   `several_bodies` (several parts, every occurrence counted).
 - **The place and the figures.** Resolve a ref with `cad model inspect "$ID" '<ref>'`, a file's

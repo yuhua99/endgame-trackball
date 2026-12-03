@@ -23,10 +23,10 @@ files into a model, or working out why a run ran what it ran.
   page, shape and export. `.shape` is brought into the calling process, and the kernel
   loaded there, when it is first read and never before, so a script that only builds
   pays nothing for it. In a plain script (a check, a drawing) it is the tree a calling
-  body reads, every part placed, named, coloured and given its material, without its
-  joints. Verbs take the handle (`model.export(handle, ...)`, `posed(handle, state)`).
+  body reads, every part placed, named, coloured and given its material.
+  Verbs take the handle (`model.export(handle, ...)`).
 - **A file decorator takes `@model`'s place, never beside it**: `@step("part.step")`,
-  and `@xbf`, `@glb`, `@stl`, `@threemf` and `@dxf` likewise with a path, declare a model
+  and `@xbf`, `@glb`, `@stl` and `@threemf` likewise with a path, declare a model
   whose run also writes those files
   ([model page or file page](exports.md#model-page-or-file-page)).
 - **Kernel objects belong in bodies.** `import build123d as bd` loads no kernel until an
@@ -99,9 +99,6 @@ if __name__ == "__main__":
   command answers. Its `.shape` is what its body returned, before the caller placed or
   labelled it. Called twice it is built once, each call a new placement of the one
   result; called only for the files it declares, it is a bare call.
-- **A jointed child brings its mechanism**: its joints, states and sequences are in the
-  assembly's document too. The joints between children are written in the assembly's
-  body ([kinematics](kinematics.md#joints-place-parts-and-make-the-mechanism)).
 - Placing a part and what a placement shares are in [positioning](positioning.md); how
   labels name occurrences, in [references](inspection-and-validation.md#references).
 
@@ -175,7 +172,7 @@ result. Outside a run it is its function.
   under 0.1 s.
 - **Mark the body several models share.** A kernel operation is kept for the body that ran
   it (a model's, or a `@memo` call's), never shared between two models, so nine models
-  that pose one robot each build the robot again (each run's line says `0 hits`) unless
+  that place one assembly each build the assembly again (each run's line says `0 hits`) unless
   its builder is marked: then it runs once and the others replay it
   (`bodies 1 run, 1 replayed`).
 - **Arguments by value**: numbers, strings, bools, `None`, tuples, lists and dicts of
@@ -224,8 +221,7 @@ def rig():
 - **`step.read(path)` and `xbf.read(path)`** copy a document's geometry into the model as
   a build123d compound tree: each assembly a `Compound`, each part named, coloured and
   given its material as the file has them, each element keeping the name the file gives
-  it. An xbf's joints, mechanism states, sequences and animations are not imported: a
-  part is a part. Take the tree's parts placed with `leaves(tree)` (`cad.build123d`),
+  it. Take the tree's parts placed with `leaves(tree)` (`cad.build123d`),
   never `located` or `moved` on a node of it, which copies the whole assembly
   ([opening geometry](inspection-and-validation.md#opening-geometry)).
 - **A vendor STEP is converted once**: `cad step export vendor.step vendor.xbf` writes an
@@ -268,9 +264,7 @@ def rig():
   person asked to delete, with `--yes`.
 - **A shape with no script** (a notebook cell, a REPL, a script that only holds a
   shape) is handed over: `model(shape, name="plate")` makes a document of it, served on
-  its page and exported like any other, and returns its handle. Joints, mechanism states
-  and sequences on the shape go with it; a GLB's animations are passed as
-  `animations=[...]`. Nothing builds it again but the program that handed it over. A
+  its page and exported like any other, and returns its handle. Nothing builds it again but the program that handed it over. A
   decorated function in no saved file is refused, with these words.
 - `cad server status` lists each document as `live` (its worker holds it), `held` (the
   server answers it without one, and a ref's `made_by` is null), `unsaved` (lost: run

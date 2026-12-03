@@ -59,10 +59,7 @@ if __name__ == "__main__":
     enclosure()
 ```
 
-Two parts whose rigid joints are connected move as one. A moving joint (`RevoluteJoint`,
-`LinearJoint`, `CylindricalJoint`, `BallJoint`) makes a pair that a pose and the model's
-motions drive: its frames, the rules of `connect_to` and joints in a nested assembly are
-in [kinematics](kinematics.md#joints-place-parts-and-make-the-mechanism).
+Two parts whose rigid joints are connected move as one.
 
 ## Alignment and measurement checks
 

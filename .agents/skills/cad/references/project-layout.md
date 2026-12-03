@@ -26,7 +26,7 @@ default; a one-off part can be one script in a flat folder.
   vendor/                 # vendor STEP files, each with the xbf converted from it
     motor.step
     motor.xbf
-  STEP/  STL/  GLB/  3MF/  DXF/   # written on request, each file named for its model (STL/standoff_m3.stl)
+  STEP/  STL/  GLB/  3MF/   # written on request, each file named for its model (STL/standoff_m3.stl)
   tmp/                    # ignored scratch: checks, snapshots
 ```
 
@@ -70,7 +70,6 @@ people who print or order the parts). A `.gitignore` beside `src/`:
 /STL/
 /GLB/
 /3MF/
-/DXF/
 /tmp/
 __pycache__/
 ```

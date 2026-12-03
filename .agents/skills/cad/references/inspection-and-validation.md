@@ -116,11 +116,9 @@ own terms. None is a ref `cad <type> inspect` resolves:
 
 | File | Reference | Means |
 | --- | --- | --- |
-| URDF, SRDF | `/work/arm/arm.urdf#upper_arm` | the link `upper_arm` |
 | GLB | `/work/out/model.glb#n12` | the glTF node `nodes[12]` (0-based, the file's own index) |
 | 3MF | `/work/out/plate.3mf#o2.1` | the 2nd `<build><item>`'s 1st `<component>` (1-based); `#o3` is the 3rd build item |
 | STL | the file alone, on `File:` | one mesh: nothing in it is picked |
-| DXF | `/work/DXF/panel.dxf#h2F` | the modelspace entity whose handle is `2F`; what a block reference draws is named by its INSERT |
 
 ### Element names
 
@@ -205,8 +203,8 @@ file's element has none: a file names no model. A ref of several selectors answe
 names nothing is refused (exit 2) with the nearest names.
 
 Without a ref, `cad model inspect "$ID"` prints what the document holds, then the closure it was
-built from (its script, modules and input files, each by digest). Read it for the names a ref, a
-pose or a snapshot takes, rather than guessing them:
+built from (its script, modules and input files, each by digest). Read it for the names a ref or a
+snapshot takes, rather than guessing them:
 
 ```text
 $ cad model inspect "$ID"
@@ -218,14 +216,6 @@ volume      144,000 mm^3
 materials   0.324 kg in all
   Alu_G6061_T6: 0.324 kg, hinge/base
   no material: hinge/arm
-joints
-  elbow  revolute  -10 to 120 deg, as built 30
-couplings   none
-states
-  closed  elbow 0
-  open  elbow 90
-sequences
-  cycle  5 s
 ...
 ```
 
@@ -233,7 +223,6 @@ sequences
 the bounds, volume and masses, measuring nothing. Two lines appear only where they apply:
 
 - `declared`, where the model declares what a part or an assembly weighs (`mass`, `point_mass`):
-  the masses are then the robot description's (the declared total, its solids scaled to it), and
   the line says how much is declared and how much computed at the materials' densities, with each
   declared mass under it (`--json`: `declared`). A mass the description cannot carry reads
   `declared    refused:` with the reason.
@@ -270,8 +259,6 @@ failure raises. `cad model interference` is that measure over every pair of a do
 - A solid-to-solid `closest_points` on large parts (a vendor STEP's, thousands of faces each)
   takes seconds a pair: rule pairs out first by `bounding_box(optimal=False)` boxes that do not
   meet, and measure from a point (`bd.Vertex(*p)`) where a point answers the question.
-- Both measure the parts as built: a part clear there can still pass through another in a pose
-  ([reviewing motion](kinematics.md#reviewing-motion)).
 
 ## Geometry diagnostics
 
@@ -299,16 +286,14 @@ plate through a 2.6 mm skin is found and a part 0.3 mm from another is not; mesh
 the pairs with air between them.
 
 ```bash
-cad model interference "$ID"                                  # as built
-cad model interference "$ID" --pose crouch --pose bow       # and at mechanism states
-cad model interference "$ID" --pose walk@0 --pose walk@0.6 --pose '{"l_knee": 90}'   # a sequence at times of it, joint values
+cad model interference "$ID"
 cad model interference "$ID" --fit 'bearing*' housing --fit pin base   # pairs meant to share volume
 ```
 
 ```text
-$ cad model interference "$ID" --pose '{"elbow": -10}'
-error: overlapping_parts at hinge/base: shares 176.3 mm^3 with hinge/arm ({"elbow":-10}) Hint: move or resize one of the two, or name the pair a fit if it is meant to share volume (--fit A B)
-FAILED hinge: 1 pair of parts share volume (2 parts at 2 poses, the boxes of 2 pairs met: 1 kept, 1 measured, in 1.82 s)
+$ cad model interference "$ID"
+error: overlapping_parts at hinge/base: shares 176.3 mm^3 with hinge/arm Hint: move or resize one of the two, or name the pair a fit if it is meant to share volume (--fit A B)
+FAILED hinge: 1 pair of parts share volume (2 parts, the boxes of 2 pairs met: 1 kept, 1 measured, in 1.82 s)
 ```
 
 - **The status is the verdict**: 0 clear, 1 a pair shares volume, 3 none found but a pair could not
@@ -316,24 +301,16 @@ FAILED hinge: 1 pair of parts share volume (2 parts at 2 poses, the boxes of 2 p
   minutes or the whole check past twenty (`over_time`), when its process was lost (`process_lost`)
   or when the kernel refused the two (`error`): run the check again, which goes on from what was
   measured, or measure that pair in a check of its own. `--json` is the result whole
-  (`measurements.overlaps`, `.fits`, `.unmeasured`: each row `between` its two occurrence paths,
-  with every pose it holds at).
+  (`measurements.overlaps`, `.fits`, `.unmeasured`: each row `between` its two occurrence paths).
 - **The first check of an assembly is the slow one** (a 700-part humanoid: ten minutes on four
   cores, most of it eight pairs of large lofted surfaces in contact over their whole area). Each
-  pair's answer is kept, so a later check measures only the pairs a changed part or a new pose
-  moves. The summary counts the pairs `apart` by their meshes, `kept` and `measured`, and
+  pair's answer is kept, so a later check measures only the pairs a changed part moves. The summary counts the pairs `apart` by their meshes, `kept` and `measured`, and
   `measurements.slowest` names the pairs that took longest.
-- **It checks the poses it is given, and chooses none.** `--pose` repeats and takes what a
-  snapshot's does: a mechanism state's name, a configuration sequence at a time of it (`walk@0.6`),
-  or `{joint or coupling: value}`. `cad model inspect "$ID"` lists the states, and the sequences
-  with their durations.
 - **A fit is named, never inferred.** `--fit A B` takes two refs or globs; the pair's overlap is
   listed as a fit and is no overlap to fix. A shared volume of 0.001 mm^3 or less is the rounding
   along a face where two parts touch, and none (`--min-volume`).
-- **What it cannot see**: a pose it was not given (a time between two of a sequence), a part with
-  no solid (left out, and counted), and joints that share a centre taken to the corners of their
-  travel together, which is a `--pose` for each corner. Say so with the result.
-- From a script, `cad.model.interference(robot(), poses=["crouch", "walk@0.6"], fits=[("pin", "base")])`
+- **What it cannot see**: a part with no solid (left out, and counted). Say so with the result.
+- From a script, `cad.model.interference(assembly(), fits=[("pin", "base")])`
   returns the same result (`.ok`, `.findings`, `.measurements`).
 
 ## Mass properties
@@ -345,8 +322,8 @@ from its parts) asks the server, which transfers no solid:
 ```python
 from cad import model
 
-materials = model.inspect(robot(), query="structure")["summary"]["materials"]
-# [{"name": "Alu_G6061_T6", "density": 2700, "parts": ["robot/hip/bracket", ...]}, ...]
+materials = model.inspect(assembly(), query="structure")["summary"]["materials"]
+# [{"name": "Alu_G6061_T6", "density": 2700, "parts": ["assembly/hip/bracket", ...]}, ...]
 ```
 
 `model.inspect(handle, "hip/bracket")` answers one part or assembly as the command does. For

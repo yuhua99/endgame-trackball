@@ -9,12 +9,11 @@ snapshot can draw.
 - [Display, camera and size](#display-camera-and-size)
 - [Clipped views](#clipped-views)
 - [Annotations and Quick Edit views](#annotations-and-quick-edit-views)
-- [Mesh files, robots and drawings](#mesh-files-robots-and-drawings)
+- [Mesh files](#mesh-files)
 
 `cad <type> snapshot SRC OUT.png` draws SRC as the viewer draws it, rendered by OCCT, into a
 PNG: one command, one picture. SRC is a model's id (the document the server holds, as it is:
-nothing is built), a document file (`.xbf`, `.step`), a mesh (`.stl`, `.3mf`, `.glb`), a robot
-(`.urdf`, `.srdf`) or a drawing (`.dxf`). A script is never a source, and SRC is a whole document,
+nothing is built), a document file (`.xbf`, `.step`), or a mesh (`.stl`, `.3mf`, `.glb`). A script is never a source, and SRC is a whole document,
 never a ref into one (`$ID#bracket`): `--display '{"isolated": ["bracket"]}'` draws one part alone.
 
 ```bash
@@ -74,23 +73,16 @@ viewer's, and nothing is reflected in the floor. A drawing, a board and a schema
 object (`preset`, `position`, `target`, `up`, `direction`, `zoom`, `orthographicHalfHeight`), or
 `authored` ([below](#annotations-and-quick-edit-views)). Projection and focal length belong in
 `display.camera`. The presets are the world's axes, Z up, not a part's own front: `front` looks
-from -Y along +Y, `top` from +Z down, so a panel modelled lying flat (its face to +Z, as its DXF is
-drawn) faces `top` and shows edge-on from `front`.
+from -Y along +Y, `top` from +Z down, so a panel modelled lying flat (its face to +Z) faces `top` and shows edge-on from `front`.
 
 A camera object's lengths, an annotation's ink and `--measurements`' points are in the viewer's
-scene coordinates: a document's and a GLB's millimetres, a robot's metres, a 3MF's declared unit.
+scene coordinates: a document's and a GLB's millimetres, a 3MF's declared unit.
 `clip.at` alone is in the file's own unit, which for a GLB is metres.
 
 `--width` and `--height` set the size in pixels, 16 to 8192. `--size-profile` names one instead:
 `simple` 1200x900, `simple-square` 1024x1024, `diagnostic` and `labeled` 1600x1200 (the default),
 `assembly` 1800x1200, `assembly-large` 1920x1440, `presentation` and `contact-sheet` 2400x1600,
 `presentation-large` 2800x1800.
-
-`--pose` draws a document's mechanism posed: a mechanism state's name, a configuration sequence
-at a time of its clip (`walk@0.6`, the sequence's name and the seconds), or joint and coupling
-values as JSON, a turn in degrees, a slide in millimetres
-([reviewing motion](kinematics.md#reviewing-motion)). It is how the picture is drawn; a file of
-the pose is a posed model ([exports](exports.md#posed-files-and-parts-on-their-own)).
 
 A snapshot draws the mesh the viewer draws, which is right for a review and coarse for a close-up
 of a large curved part (a faceted outline, uneven shading). For a still that needs a finer one,
@@ -134,8 +126,7 @@ reads either from the workspace. The packet holds:
 - `input`: what the person looked at: a model's id, or a file's path;
 - `jobs`: one per view they captured (the current view and each view they drew
   in), each with the view's `camera`, its `display` (the parts that view hid and isolated among
-  it, as `hidden` and `isolated` refs) and an output `label`; a posed document's or a robot's
-  carries its pose as `jointValues`;
+  it, as `hidden` and `isolated` refs) and an output `label`;
 - `annotation`: their ink, when they drew any. Each mark is in model coordinates,
   on the part it was drawn on, and its `touches` lists what it was drawn over, most
   first: faces and edges as refs where the viewer could name them, each with its
@@ -150,24 +141,23 @@ cad model snapshot "$ID" tmp/quick_edit.png --annotation tmp/bracket.snapshot.js
 ```
 
 `--annotation FILE` takes the packet or an annotation file and draws each mark on its part,
-wherever the picture places that part (posed or exploded). `--camera authored` draws exactly the
+wherever the picture places that part (exploded too). `--camera authored` draws exactly the
 view the last mark was drawn in (no fit), at its size and projection unless other flags say
 otherwise. Pass a job's `display` object as `--display` to draw in the person's mode with the
-parts they hid left out, and its `jointValues` as `--pose`. A view without ink is drawn from its
+parts they hid left out. A view without ink is drawn from its
 `camera`, given as `--camera '<its JSON>'`. `--measurements` draws dimension lines of your own
 over the model, a JSON list of `{start, end, label, color}` or a file of it.
 
-`--job` replays the whole packet in one call (every view, each with its own camera, display and
-pose, the ink over each) into the files its outputs name:
+`--job` replays the whole packet in one call (every view, each with its own camera and display, the ink
+over each) into the files its outputs name:
 
 ```bash
 cad model snapshot --job tmp/bracket.snapshot.json
 cad model snapshot --job tmp/bracket.snapshot.json "$ID"   # the same views, of the document as it is now
 ```
 
-`--job` also takes a job (`{input, camera, display, preview, jointValues, output, outputs}`) or a
-list of jobs, as a file or JSON, so one command draws many pictures. A job's `jointValues` takes
-what `--pose` does, so a list of jobs is a sequence's frames. Its `outputs` are its pictures
+`--job` also takes a job (`{input, camera, display, preview, output, outputs}`) or a
+list of jobs, as a file or JSON, so one command draws many pictures. Its `outputs` are its pictures
 (`path`, and `width`, `height`, `camera` of their own; a folder `path` takes a generated name). A
 SRC given is drawn in place of every job's input, and any other flag overrides every job. Every
 job is checked before anything renders, and a failure writes none of its pictures. A job's
@@ -182,22 +172,14 @@ job is checked before anything renders, and a failure writes none of its picture
   that gives no size.
 
 A preset or `azimuth:elevation` is fitted to what each picture shows, so two pictures of
-different parts or poses are framed differently. For frames that must not move (a motion's
-frames, a part alone beside the whole), draw one picture with `--json`, take the camera it
+different parts are framed differently. For frames that must not move (a part alone beside
+the whole, a before and an after), draw one picture with `--json`, take the camera it
 settled on from its report (`settledCamera`: `position`, `target`, `up` and, orthographic,
 `orthographicHalfHeight`), and give it to every job as its `camera` with
 `"output": {"tightFrame": false}`: it is drawn exactly, with no fit.
 
-## Mesh files, robots and drawings
+## Mesh files
 
 - **A mesh** (`.stl`, `.3mf`, `.glb`) takes every display mode, the grid, clip,
-  an explode (a file of several parts) and annotations; `--pose` is refused: a
-  mesh has no mechanism. A GLB is drawn at rest, its clips not played; its materials
+  an explode (a file of several parts) and annotations. A GLB is drawn at rest, its clips not played; its materials
   and base colour textures are drawn.
-- **A robot** (`.urdf`, `.srdf`) is its links' visuals in their colours, faces
-  alone as the viewer draws a robot (its meshes' folds only in the line modes), where the viewer
-  opens it. `--pose` names an SRDF group state, or gives joint values over that
-  pose: degrees for a turn and metres for a slide, though the file holds radians.
-- **A drawing** (`.dxf`) is drawn whole from above in its pens on white paper. It takes the size
-  flags, a plan-view `--camera`, `--annotation` and `--measurements`, and every other flag is
-  refused by name ([see a drawing](2d-profiles-and-dxf.md#see-a-drawing)).

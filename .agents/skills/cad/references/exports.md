@@ -1,19 +1,17 @@
 # Exports
 
-Read this file when the user asks for STEP, STL, 3MF, GLB or xbf files, a robot
-description (MJCF, URDF), a model in another pose, a part on its own, a project's standing deliverables, or a vendor STEP
-converted for use in a model. A 2D profile's DXF is [2D profiles and DXF](2d-profiles-and-dxf.md).
+Read this file when the user asks for STEP, STL, 3MF, GLB or xbf files, a part on its own, a
+project's standing deliverables, or a vendor STEP converted for use in a model.
 
 ## Contents
 
 - [A file is an action](#a-file-is-an-action)
 - [Model page or file page](#model-page-or-file-page)
 - [Standing deliverables: `exports.py`](#standing-deliverables-exportspy)
-- [Posed files and parts on their own](#posed-files-and-parts-on-their-own)
+- [Parts on their own](#parts-on-their-own)
 - [The xbf is Save As](#the-xbf-is-save-as)
 - [Formats](#formats)
 - [Mesh tolerance](#mesh-tolerance)
-- [Robot descriptions](#robot-descriptions)
 
 ## A file is an action
 
@@ -35,26 +33,25 @@ cad xbf export share/arm.xbf GLB/arm.glb
 cad stl export scan.stl scan.3mf
 ```
 
-A mesh never becomes an `.xbf`, `.step` or `.dxf`: it has no B-rep, so model it in build123d, with
+A mesh never becomes an `.xbf` or `.step`: it has no B-rep, so model it in build123d, with
 `stl.read` for its numbers ([inputs](model-contract.md#inputs)).
 
-- **The options** are a mesh file's `--tolerance` and `--angle` ([mesh tolerance](#mesh-tolerance)),
-  a robot description's `--zero` ([robot descriptions](#robot-descriptions)) and `--json`. None
-  picks a part or a pose: a different file is a different model
-  ([posed files and parts on their own](#posed-files-and-parts-on-their-own)).
-- **A refused export writes nothing.** Every destination is checked, a DXF's drawing and its
-  checks included, before any is written (exit 2). One that fails only once it writes (a full
+- **The options** are a mesh file's `--tolerance` and `--angle` ([mesh tolerance](#mesh-tolerance))
+  and `--json`. None picks a part: a different file is a different model
+  ([parts on their own](#parts-on-their-own)).
+- **A refused export writes nothing.** Every destination is checked before any is written
+  (exit 2). One that fails only once it writes (a full
   disk, a folder it cannot make) exits 1, keeps the files it wrote before and names them in its
   error (`a.stl: ... (a.step was written before it; a.glb was not)`). Each file is written beside
   its target and moved over it, so a failed export leaves the old file whole.
 - **`--json`** prints what was written as one object (`{"ok": true, "source", "files": [{"path",
-  "kind", "bytes", "seconds", "written", "robot"?}]}`: `written` false where the file already
-  held those bytes, `robot` a robot description's summary), and a failure as one `{"ok": false,
+  "kind", "bytes", "seconds", "written"}]}`: `written` false where the file already
+  held those bytes), and a failure as one `{"ok": false,
   "error": ..., "reason": ...}` (`reason`: `usage`, `invalid_argument`, `wrong_type`, `not_found`).
 - **A written file is a detached copy**, whatever wrote it: it changes only when it is written
   again, and a viewer page of it follows the file's bytes on disk, never the model. Give the
   person its path. A check of it as a mesh is a snapshot of that file
-  ([mesh files](snapshot-review.md#mesh-files-robots-and-drawings)).
+  ([mesh files](snapshot-review.md#mesh-files)).
 
 ## Model page or file page
 
@@ -62,7 +59,7 @@ The model's page is the default. A project can instead revolve around its export
 the person asks to iterate on the file or the project already works that way (an `exports.py`, a
 consumer reading the files, a 0.7-era layout). Each run then writes the file too, by a file
 decorator in place of `@model` (`@step("../STEP/bracket.step")`, relative to the script; `@xbf`,
-`@glb`, `@stl`, `@threemf` and `@dxf` alike), by `exports.py` or by `cad <type> export` after the
+`@glb`, `@stl` and `@threemf` alike), by `exports.py` or by `cad <type> export` after the
 run; the person looks at the file's page; and checks read the file (`cad <type> snapshot` or
 `inspect` with its path, or `step.read` in a check).
 
@@ -102,33 +99,16 @@ if __name__ == "__main__":
 cad run src/exports.py
 ```
 
-## Posed files and parts on their own
+## Parts on their own
 
-A posed file is a model that returns the assembly at a named mechanism state
-([mechanism states](kinematics.md#mechanism-states)), exported by its own id:
-
-```python
-# src/arm_poses.py
-from cad import model
-from cad.build123d import posed
-
-from arm import arm                              # an assembly with a mechanism state "folded"
-
-
-@model
-def arm_folded():
-    return posed(arm(), "folded")
-```
-
-A part meant to ship on its own (a printable bracket, a robot link's mesh in the link's frame) is a
+A part meant to ship on its own (a printable bracket) is a
 `@model` returning that part where it should sit, which the assembly calls and places; export that
 model.
 
 ## The xbf is Save As
 
 The `.xbf` is text-to-cad's own document: the parts and placements, names, colours,
-materials, element names and mechanism, read back losslessly, and the compiled tracks of
-the model's animations, which only a GLB exported from it reads. Export one only to share a model
+materials and element names, read back losslessly. Export one only to share a model
 without its code, or to compose it in another project, where `xbf.read` reads it as an input. A
 server restart needs none: the server keeps each document it built.
 
@@ -137,27 +117,20 @@ server restart needs none: the server keeps each document it built.
 - **STEP** (AP242): the assembly with its instance and product names, colours per part
   and per painted face, materials' names and densities, and the element names on every
   face, edge and vertex, so a STEP read back keeps them. It drops the rest of a
-  material's look and physical fields, a face's material (the face keeps its colour),
-  and the mechanism: a STEP is placements only.
+  material's look and physical fields, and a face's material (the face keeps its colour).
 - **GLB**: glTF 2.0, Y up, in metres. One mesh per part and the assembly's tree as nodes: a
   node per sub-assembly with its components under it, each named by its path below the root
   (`arm/head/pin_1`) and placed in its parent's frame, so a program that reads it walks the tree
   for a part's place in the world. A PBR material per look, with the glTF extensions for IOR,
-  transmission, clear coat, anisotropy and emission where a material has them. Each of the
-  model's configuration sequences ([kinematics](kinematics.md#configuration-sequences)) and each
-  of its `animation()`s ([animation](animation.md)) is an animation of its name, whose
-  `extras.cad` holds its `duration` and its `kind`, `"motion"` or `"animation"`; a sub-assembly
-  that moves as one is keyed on its own node. `asset.generator` is `cad`. A GLB exported from the
+  transmission, clear coat, anisotropy and emission where a material has them. `asset.generator` is `cad`. A GLB exported from the
   model by its id, by `model.export(x, path)` or from an xbf the model exported is byte for byte
   the same file.
 - **3MF**: an object per part, a build item per placement, in millimetres, with colours
   and materials through the materials extension.
 - **STL**: binary, every placed triangle, in millimetres.
 - **xbf**: of a model, or of a STEP (converting a vendor file).
-- **DXF**: of a planar document only (a 2D drawing); a solid is refused.
 
-STL and 3MF files are in millimetres and a GLB in metres, so a hand-written URDF or MJCF scales an
-STL or 3MF link mesh by `0.001` and takes a GLB as it is. A transmissive material is written to a
+STL and 3MF files are in millimetres and a GLB in metres. A transmissive material is written to a
 GLB opaque with its transmission, and to a 3MF, which draws none, at its preview alpha
 ([colour and materials](build123d-modeling.md#colour-and-materials)).
 
@@ -193,57 +166,6 @@ theirs. The file says what it was meshed to (the STL's header, the 3MF's descrip
 and a STEP has no mesh: send a STEP where the person's slicer or shop takes one.
 
 Finer costs triangles on the large curved parts: a tenth of the tolerance is about three times
-the segments round a curve and ten times the triangles of a doubly curved face (a 600-part robot
-arm at 0.01 mm was 30% more triangles than the viewer's mesh), so say the file's size when it is
+the segments round a curve and ten times the triangles of a doubly curved face, so say the file's size when it is
 large. If the export names faces left without triangles, try a slightly different tolerance or
 repair the face.
-
-## Robot descriptions
-
-A mechanism exports as a robot description for a simulator or ROS, by the destination's suffix:
-`.xml` (or `.mjcf`) is a MuJoCo MJCF, `.urdf` a ROS URDF.
-
-```bash
-cad model export "$ID" sim/arm.xml description/arm.urdf
-cad model export "$ID" sim/arm.xml --zero home
-```
-
-Each is one description of the model in SI units at its as-built state, and writes its meshes as
-binary STL in metres beside it (`assets/` for the MJCF, `meshes/` for the URDF). `--zero STATE`
-(`zero="home"` from Python) takes it at a mechanism state instead: every body stands as the state
-poses it, each joint's value there is its zero, and its limits and the other states count from
-there; the CAD stays as drawn. A state the model does not have is refused, naming the ones it has.
-What the model contributes:
-
-- **the mechanism** ([kinematics](kinematics.md)): each link a body, each joint with its axis and
-  its limits around the as-built value (or the zero state's), which is every joint's zero in the
-  file; couplings as the follower on its leader; mechanism states as MuJoCo keys (a URDF has no
-  named poses);
-- **materials**: each link's mass, centre of mass and inertia, exact, from its solids at their
-  densities; a part with no material weighs nothing, and the export warns of a link with no mass;
-- **what its parts declare** ([declaring for a simulator](kinematics.md#declaring-for-a-simulator)):
-  named frames, parts kept bodies of their own, drive limits, weighed masses and point masses,
-  a floating base and link names;
-- **collision**: each part as its own mesh (MuJoCo collides it as its convex hull; a URDF's
-  `<collision>` is the same mesh).
-
-Neither file holds a chosen collision shape, contact friction, joint dynamics or an actuator.
-Those are a simulation's choices, made in a MuJoCo function on the exported robot; that,
-composing a MuJoCo scene around it, checking and tuning it, and the descriptions no model can
-write (an SRDF, a hand-written MJCF) are the `robot-simulation` skill's. Never edit the written
-file: change the model and export again.
-
-- After each file's `wrote` line the export says what it holds, on stderr: its links and how its
-  base stands, its joints by kind and its mass, then its couplings, loops, frames, keys and zero,
-  each warning a line before it. `--json` puts the same in the file's row as `robot`.
-- An MJCF export writes `scene.xml` beside the robot when there is none (an `include` of the
-  robot, a floor, a light, a skybox), which is the person's to edit and never written over.
-  `cad mujoco check sim/arm.xml` compiles the MJCF with MuJoCo and checks it. No `cad` command or
-  view draws one: the person opens it in MuJoCo Studio (`cad run mujoco-studio --model sim/scene.xml`).
-- A URDF whose root link has a mass, or whose root link's frame is not the world's (its first
-  part turned or moved in its placement), is rooted at an empty `base_link` before it, as ROS's
-  KDL wants and so it stands where the MJCF stands it.
-- A closed loop's last joint is an MJCF equality and is left out of a URDF
-  ([loops](kinematics.md#loops)); a ball joint in a URDF is refused by name.
-- A STEP has no mechanism: exported this way (`cad step export vendor/arm.step sim/arm.xml`), each
-  top-level part or assembly is a body fixed to the world.

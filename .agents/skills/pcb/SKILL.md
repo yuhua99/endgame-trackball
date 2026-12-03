@@ -9,17 +9,16 @@ metadata:
 # PCB design
 
 A board is its native KiCad files: the `.kicad_pcb`, its schematic and its project. text-to-cad reads,
-draws and inspects them itself, and runs KiCad headless for everything KiCad owns: ERC, DRC, exports
-and edits through its IPC API. There is no board model or build step; the files are the source.
+draws and inspects them itself, and runs KiCad headless for ERC, DRC and exports. There is no board model or build step; the files are the source.
 
 ## Start with the task
 
 | Task | Start with | Reference |
 | --- | --- | --- |
 | Read a board or a schematic | `kicad_pcb.read`, `kicad_sch.read` in a script; `cad kicad_pcb inspect` | [Checks](references/checks.md), [schematic](references/schematic.md#read-it) |
-| Draw or edit a schematic | `kicad_sch.edit`, then `cad kicad_sch erc` | [Schematic](references/schematic.md) |
+| Draw or edit a schematic | Edit the `.kicad_sch` as text ([below](#native-files-are-the-source)), then `cad kicad_sch erc` | [Schematic](references/schematic.md) |
 | Choose parts and footprints | The datasheet, then the project's libraries | [Parts](references/parts.md) |
-| Create or edit a board | `kicad_pcb.edit` ([below](#native-files-are-the-source)) | [Native files](references/board-api.md) |
+| Create or edit a board | Edit the `.kicad_pcb` as text ([below](#native-files-are-the-source)) | |
 | Place and route | The schematic's netlist, one functional group at a time | [Layout](references/layout.md), [placement](references/placement.md) |
 | Check a change | `cad kicad_pcb drc`, snapshots | [Check each change](#check-each-change) |
 | Review before ordering | DRC, then measurements, then the checklist | [Before ordering](#before-ordering) |
@@ -31,30 +30,12 @@ and edits through its IPC API. There is no board model or build step; the files 
 Written for `cad==0.11.18`. Before first use in a chat, run `cad --version`. If `cad` is missing or older than
 0.11.12, run `uv tool install cad`, adding `--force` if uv says `cad` already exists.
 
-If cad is a major or minor version newer than this skill, tell the person to update the text-to-cad plugin:
-https://github.com/earthtojake/text-to-cad
-A project written for an earlier version may need changes; the migration guides say what:
-https://github.com/earthtojake/text-to-cad/tree/main/docs/migrations
+Reading and inspecting a board or schematic needs no KiCad. DRC, ERC, zone refill, exports and drawing a
+board run KiCad 9.0 here: set `CAD_KICAD_CLI=/usr/bin/kicad-cli` in the environment of `cad server start`
+and of every `cad run`, or cad falls back to its own. The nightly KiCad that `cad` fetches
+does not run on this machine (glibc 2.35 < 2.36), so `kicad_pcb.edit`, `kicad_sch.edit` and the
+router inside them are unavailable: edit the files as text and keep them in KiCad 9 format.
 
-Reading and inspecting a board or schematic needs no KiCad. DRC, ERC, exports, edits, and drawing a
-board (its copper pours are refilled on a copy first) run KiCad's own `kicad-cli` and IPC API, which
-`cad` fetches the first time one is needed (kicode: about 100 MB to download, 340 MB on disk, once);
-`cad run` gives a script the same. Things to know about that KiCad:
-
-- **It is a nightly (10.99).** A file it saves is in the nightly's format, which a stable KiCad app
-  refuses to open; viewing and snapshots still work, and the viewer tells the person which KiCad on
-  this computer can open the file. Say so before the first save of a board the person opens in a
-  stable KiCad.
-- **It runs headless with private settings**, never the person's KiCad app or its settings: never open
-  a board in KiCad's app to check it. A project library row that names a stock library as KiCad's own
-  tables do (`${KICAD10_SYMBOL_DIR}/Device.kicad_sym`) is read from the KiCad the person installed;
-  with none installed, ERC warns `lib_symbol_issues` and DRC `lib_footprint_issues`. A project that
-  carries its libraries (`${KIPRJMOD}`) needs no KiCad installed.
-- **An edit needs a local socket.** A shell sandbox that refuses sockets (an agent app's default) stops
-  an edit at once, saying so: run the script outside the sandbox. Inspecting, DRC, exports and
-  snapshots run inside it.
-- **A KiCad the person installed is never run.** Where the fetched one does not run on a computer,
-  `CAD_KICAD_CLI` names another `kicad-cli` (KiCad 9 or newer; a nightly's for an edit).
 - **`CAD_KICAD_REFILL=0` in the server's environment turns the refill off**: showing a board then
   downloads nothing, and its pours are drawn as the file saved them.
 
@@ -64,22 +45,13 @@ Edit the `.kicad_pcb` itself and keep its `.kicad_pro`, `.kicad_dru`, libraries 
 it. Reading or showing a board never writes it. Reread the file before an edit, preserve records and
 UUIDs you do not understand, and never regenerate an existing project from a partial description.
 
-A board changes inside a `with` block that hands over KiPy's open `Board` and saves at the end only if
-the block changed it; a block that raises saves nothing. `kicad_sch.edit` does the same for a schematic
-([schematic](references/schematic.md#edit-it)). Run the script with `cad run board.py`:
+Change a board or a schematic by editing its S-expressions as text, then check it with `cad run`:
 
 ```python
 from cad import kicad_pcb
-from kicode.util.units import from_mm
 
 BOARD = "board.kicad_pcb"
 
-with kicad_pcb.edit(BOARD) as b:       # the board file is the source; the block edits it in place
-    power = [t for t in b.get_tracks() if t.net.name in {"+5V", "+3V3"}]
-    for track in power:
-        track.width = from_mm(0.8)
-    b.update_items(power)
-    b.refill_zones()
 drc = kicad_pcb.drc(BOARD)
 if not drc.ok:
     raise SystemExit("\n".join(drc.human_lines()))  # each finding, then FAILED and the count
@@ -90,28 +62,20 @@ for kind in ("gerbers", "drill", "pos", "bom", "step"):
 - **State the result, not the change**: "U1 is at (10, 20)", "the power tracks are 0.8 mm", never
   "move U1 5 mm". Set absolute positions, rotations, widths and nets, and create an item only when the
   board does not hold it yet, so a script stopped halfway and run again ends where one run would.
-- **Import KiPy's names from `kicode`** (`from kicode.proto.common.types import KIID`), never from
-  `kipy`: the two cannot share a process.
-- **Coordinates are millimetres, y down.** Footprint-local positions and rotations are transformed into
-  the board frame; route to a net's actual pad positions.
-- **Refill changed zones** (`b.refill_zones()`) before relying on their fill.
-- KiCad's first start in a new environment can take a minute.
+- **Coordinates are millimetres, y down.** A pad's position in the file is relative to its footprint:
+  transform it by the footprint's position and rotation, and route to a net's actual pad positions.
 
 A board's design starts at its schematic, which says what connects to what: read it, check it with ERC
 and look at each sheet before laying out, and hold the board to it after. Place one functional group at
-a time, route the nets whose path matters by hand, and direct cad's router (`cad.kicad.route`, inside
-the edit, with the plan you give it; never a third-party autorouter) through the rest, with widths
-for each net's current ([layout](references/layout.md)). A plausible-looking layout does not
+a time and route by hand, with widths for each net's current ([layout](references/layout.md)). A plausible-looking layout does not
 establish electrical correctness: pin numbers, footprint orientation and connector mating side come
 from the datasheet.
 
-For anything the typed commands do not cover, `cad run kicad-cli ...` runs the fetched KiCad's
-command line with its own subcommands and flags (`cad run kicad-cli pcb --help`); `CAD_KICAD_CLI`
-does not change which one that is:
+For anything the typed commands do not cover, run `/usr/bin/kicad-cli` itself; `cad run kicad-cli`
+would start the fetched nightly:
 
 ```bash
-cad run kicad-cli pcb render --side top --rotate -45,0,45 -o tmp/board.png board.kicad_pcb
-cad run kicad-cli project downgrade --dry-run --target 10.0 board.kicad_pro   # then -o DIR without --dry-run
+/usr/bin/kicad-cli pcb render --side top --rotate -45,0,45 -o tmp/board.png board.kicad_pcb
 ```
 
 Most of its commands write only their `-o` (it may leave a `.kicad_prl` beside a board it reads).

@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["pillow"]
+# ///
 import sys
 from PIL import Image, ImageDraw
 from figfont import font
