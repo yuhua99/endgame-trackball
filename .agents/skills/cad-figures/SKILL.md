@@ -34,9 +34,7 @@ Draw with the `cad` skill's server, crop and lay out with the scripts here, then
    - Every comparison puts BEFORE and AFTER in one image. Proposals use three views per option, and never offer an all-sharp-corner option.
    - Every zoomed picture or section shares its sheet with a locator: the whole part in top view, a red box around the zoomed area, and the orientation labelled (+Y / USB-C side). A zoom the user cannot place is useless.
 5. **Look first**: open the sheet with `read` and check it shows the point. Numbers come from geometry, never from a picture.
-6. **Show** on the client the user is on:
-   - Mac: `timeout 40 rex open /tmp/endgame/share/<sheet>.png`. `waiting to reconnect` means the Mac is offline: give the path instead.
-   - iPhone (no `client.url.open`, so `rex open` fails): `rex -C iPhone run --label fig -- python3 /root/playground/proj/efog/endgame-trackball/.agents/skills/cad-figures/scripts/show.py <png> ...` draws them in a new window with the kitty graphics protocol; Enter closes it.
+6. **Show** the sheets with the `show-image` skill.
 
    In the reply, say what each picture shows and what each colour means.
 
