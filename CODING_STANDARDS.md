@@ -17,4 +17,3 @@ The reviewer applies these rules to every shell, roller and PCB change. Each rul
 ## Fit claims
 - State retention and play as free travel along the load direction until contact, not as the minimum surface distance.
 - A snap fit names the member that flexes. The press path must not need a rigid member to deform.
-- A press or snap fit keeps a positive grip across MJF tolerance on both mating parts; assume ±0.2 mm on each.
