@@ -35,6 +35,16 @@ documents each. For lines and arcs, fillets, chamfers, freeform surfaces, sweeps
 - `travel` sliding along a touching face runs one boolean per step; give it a coarse `step` first.
 - A result whose `status().name` is not `NoError`, an empty one, or one with more bodies than intended is a
   failed build: fix the operation that made it.
+- A boolean of a part with its own translated copies (a dilation from 6 shifted copies, say) leaves zero-volume
+  slivers where their faces coincide; `simplify` keeps them and they survive `export` and `load`. Build the change
+  without the copies: replace part T inside a region h as `(T - h) + (h ^ S)`, S the part as it should be inside h.
+- `warp` moves vertices only, so a kink in the displacement between two vertices is lost. For a displacement with
+  kinks at band limits, cut the part into layers at the limits (`split_by_plane`), warp every layer with the same
+  continuous displacement and union them. Each limit is a section: keep it 0.01 off a flat face (-0.79 beside a
+  flat at -0.8).
+- A script that writes back to a repo file reads the before state from a fixed copy or
+  `git show <commit before the change>:<path>`, not from the path it overwrites (nor `HEAD` once the change is
+  committed): a rerun would stack its change on its own output.
 
 ## Example
 
