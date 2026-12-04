@@ -22,8 +22,9 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - Hardware: reuse stock efog parts only.
 
 ## Workflow
-- CAD: use the `cad` skill. PCB: use the `pcb` skill.
-- Measure fits against `ref/original/` and `ref/endgame_motherboard_3d.step`; report clearances in mm.
+- Mechanical parts: use the `am` skill (the `am` package is the sibling checkout `../agent-modeling`; run model scripts with `uv run --project ../agent-modeling`). PCB: use the `pcb` skill.
+- Parts are meshes: `shell/*.3mf`, `roller/roller.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` and `pcb/` keep their STEPs; the `.3mf` beside each is what am reads.
+- Measure fits against `ref/original/*.3mf` and `ref/endgame_motherboard_3d.3mf`; report clearances in mm.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
-- CAD scripts: OCCT is single-core. Time one pass before looping booleans, checks, or defeatures; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
-- Fix faulty geometry at the modelling step that made it (extend tools past coplanar faces, set a fuzzy value); run `BRepAlgoAPI_Check` once, at the end.
+- Model scripts: time one pass before looping booleans or probes; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
+- Fix faulty geometry at the modelling step that made it (extend tools 0.01 mm past coplanar faces); a part is done when every label loads `NoError` with the intended body count.
