@@ -122,7 +122,10 @@ def _render(xyz, fill, edges, W, H, tolerance):
 def _gl():
     import moderngl
 
-    ctx = moderngl.create_standalone_context(backend="egl")
+    try:
+        ctx = moderngl.create_standalone_context(backend="egl")
+    except Exception as e:
+        raise RuntimeError(f"snapshot needs headless OpenGL through EGL ({e}); install Mesa EGL and GL, e.g. apt install libegl1 libgl1") from e
     program = ctx.program(
         vertex_shader="""#version 330
 uniform vec2 size, shift, depth;

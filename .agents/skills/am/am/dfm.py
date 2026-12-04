@@ -55,7 +55,7 @@ def dfm(parts, samples=20000, pitch=None):
         at = ", ".join(f"({x:.2f}, {y:.2f}, {z:.2f})" for x, y, z in f["at"][:5])
         more = f" +{len(f['at']) - 5} more" if len(f["at"]) > 5 else ""
         print(f"{f['severity']}: {f['label']}: {f['rule']}: {f['message']}" + (f" at {at}{more}" if at else ""), flush=True)
-    print("info: pins are judged as walls; embossed details and V grooves are not measured", flush=True)
+    print("info: pins are judged as walls; embossed details and V grooves are not measured: say so in the hand-off", flush=True)
     print("FAILED" if any(f["severity"] == "error" for f in findings) else "OK", flush=True)
     return findings
 

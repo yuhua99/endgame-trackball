@@ -1,6 +1,6 @@
 ---
 name: am
-description: Mesh CSG modelling in Python with the `am` package (manifold3d) - parts built and edited as closed meshes, sections, distances, free travel, diffs, snapshots, printing checks, STL/3MF/GLB output. Use for any part to model, change, measure, look at or check for printing, and to convert a STEP into a mesh.
+description: Mesh CSG modelling with the `am` package (manifold3d). Use when modelling, changing, measuring, viewing or print-checking a part, or converting a STEP into a mesh.
 ---
 
 # Mesh modelling with am
@@ -18,23 +18,10 @@ Every part is a mesh: inputs are `.3mf`, `.glb` or `.stl`, outputs the same.
 
 ## API
 
-`am` re-exports manifold3d's `Manifold`, `CrossSection`, `OpType` and `JoinType` (`help(am.Manifold)`) and adds
-`load`, `export`, `snapshot`, `dfm`, `report`, `lap` and the probes `sec`, `line`, `dist`, `travel`, `diff`,
-`sym` (`help(am.sec)`). `export` to `.stl` merges all labels; `.3mf` and `.glb` keep one object per label.
-
-## Shapes manifold3d has no call for
-
-- Lines and arcs: sample the arcs into points (0.2 mm or 2 degree steps) and build one `CrossSection` polygon.
-- Rounded vertical edges of an extrusion: `CrossSection.offset(-r, Round).offset(r, Round)` (convex) or
-  `.offset(r, Round).offset(-r, Round)` (concave) before `extrude`.
-- A fillet or round anywhere else: on a crop around the edges, `minkowski_sum(sphere r)` then
-  `minkowski_difference(sphere r)` rounds concave edges, the reverse rounds convex ones; put the crop back.
-- Chamfer or round along one straight edge: subtract a mask (box minus a cylinder, or a prism) laid on the edge.
-- A freeform surface (a skin, a blend): `Manifold.level_set(f, bounds, edgeLength)` with `f` positive inside
-  (pass minus a signed distance function), or `refine_to_length` a block and `warp` its vertices onto the surface.
-- Sweep or loft: sample each section as a ring of the same point count, join the rings into a
-  `manifold3d.Mesh64` and close the ends with `manifold3d.triangulate` of the end sections.
-- Split by a surface: make it a solid (the surface thickened, or everything above it) and use `^` and `-`.
+`am` re-exports manifold3d's `Manifold`, `CrossSection`, `OpType` and `JoinType` and adds `load`, `export`,
+`snapshot`, `dfm`, `report`, `lap` and the probes `sec`, `line`, `dist`, `travel`, `diff`, `sym`; `help(am.<name>)`
+documents each. For lines and arcs, fillets, chamfers, freeform surfaces, sweeps, lofts or a split by a surface, read
+[references/shapes.md](references/shapes.md).
 
 ## Accuracy and gotchas
 
@@ -53,20 +40,12 @@ Every part is a mesh: inputs are `.3mf`, `.glb` or `.stl`, outputs the same.
 
 ```python
 import am
-from am import CrossSection, JoinType
+from am import CrossSection
 
 shell = am.load("shell.3mf")["shell_0"]
-am.lap("load")
-
-slot = CrossSection.square([12, 3], center=True).offset(-0.5, JoinType.Round).offset(0.5, JoinType.Round)
-cut = slot.extrude(20).translate([10, -20, -5])
+cut = CrossSection.square([12, 3], center=True).extrude(20).translate([10, -20, -5])
 part = shell - cut
 assert part.status().name == "NoError" and len(part.decompose()) == 1
-am.lap("cut")
-
-added, removed = am.diff(part, shell)
-print(f"removed {removed.volume():.3f} mm3")
-am.report({"shell": part})
 am.snapshot({"shell": part, "cut": cut}, "out/cut.png", view="top", at=(10, -20, 5), size=20)
 am.export({"shell": part}, "out/shell.3mf")
 ```
@@ -77,6 +56,5 @@ am.export({"shell": part}, "out/shell.3mf")
   `at`/`size`, from the sides that show it; trim away what stands between the area and the eye. A number comes
   from the probes, never from a picture.
 - Check every part you create or change for printing with `am.dfm(part)` (MJF PA12, general-practice limits, not
-  the print shop's); pass a dict only for parts printed together where they stand. The last line is OK or FAILED.
-  Fix each error where it points, or report why the request needs it; fix a warning when that leaves the request
-  intact, else report it. Embossed details and V grooves are not measured: say so in the hand-off.
+  the print shop's); pass a dict only for parts printed together where they stand. Fix each error where it points,
+  or report why the request needs it; fix a warning when that leaves the request intact, else report it.
