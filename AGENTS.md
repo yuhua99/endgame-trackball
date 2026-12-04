@@ -3,7 +3,7 @@
 Fork of the efog Endgame trackball: replace the stock encoder with side rollers (one per side wall), driven by a TTC 5.1 mm mouse encoder on a new daughter PCB.
 
 ## Layout
-- `ref/` — read-only references: stock shells in `ref/original/`, motherboard and sensor-board 3D, datasheet images, photos of an assembled stock bottom.
+- `ref/` — read-only references: stock shells in `ref/original/`, motherboard and sensor-board 3D, datasheet images, photos of an assembled stock bottom. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC.
 - `shell/flexures/` — the 24 top-shell hinges as meshes (`hinges.3mf`) and their layout (`plan.json`: axis `eb`→`ef`, moves, `free` span from `eb`), read by the pressed-hinge check. Moving a hinge in the top shell updates its mesh, `eb`/`ef` and `free` here.
 - `todo.md` — open work and the clashes the user accepted. Read before starting; move an item to `docs/log.md` when done.
@@ -24,8 +24,8 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 
 ## Workflow
 - Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`). PCB: use the `pcb` skill.
-- Parts are meshes: `shell/*.3mf`, `roller/roller.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` and `pcb/` keep their STEPs; the `.3mf` beside each is what am reads.
-- Measure fits against `ref/original/*.3mf` and `ref/endgame_motherboard_3d.3mf`; report clearances in mm.
+- Parts are meshes: `shell/*.3mf`, `roller/roller.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` and `pcb/` keep their STEPs; the `.3mf` beside each is what am reads, converted from the STEP except where `spec.md` says the `.3mf` is ahead.
+- Measure fits on the assembly from `tools/assembly.py` (`load()` gives every part in place; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
 - After changing a shell, the roller, a hinge or the daughter PCB's 3D, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0; tell the reviewer to run it too. A clash the user accepts goes into its `ACCEPTED` with the reason, and a line under Accepted exceptions in `todo.md`.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Model scripts: time one pass before looping booleans or probes; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.

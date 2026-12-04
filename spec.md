@@ -1,6 +1,6 @@
 # Part specs
 
-Dimensions of the parts we buy or reuse, with sources. Model geometry (positions, clearances) lives in the STEP and KiCad files, not here.
+Dimensions of the parts we buy or reuse, with sources. Model geometry (positions, clearances) lives in the meshes and KiCad files, not here; Motherboard 3D lists where its mesh differs from the real board.
 
 ## Encoder: TTC 1035111112000
 TTC (Huizhou Trantek) 103 series conventional encoder, through shaft (直通轴). Sold as "TTC 藍芯 5mm"; official installation height is 5.1 mm (TTC has no 5.0 mm part).
@@ -21,7 +21,12 @@ The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog
 - Body 8.6 × 4.8, top 3.0 above the PCB (0.05 standoff); terminals 11.2 tip to tip, 1.4 wide.
 - Plunger 1.0 (along the body) × 1.7, centre 3.16 from one body end: 1.14 off the footprint origin toward pad 1 (where the stock nubs sit), on the line of the two Ø1.1 locating holes.
 - Free position (FP) 3.5 ± 0.2 and operating position (OP) 3.2 ± 0.2 above the PCB; overtravel ≥ 0.1, movement differential ≤ 0.12; operating force 0.6 ± 0.2 N.
-- `ref/endgame_motherboard_3d.3mf` carries this outline (body, plunger at FP, terminals) in the 8 switch labels; the STEP beside it keeps the 5.6 × 5.6 × 2.5 placeholder boxes.
+- `ref/endgame_motherboard_3d.3mf` carries this outline (body, plunger at FP, terminals) in the 8 switch labels (`SWITCHES` in `tools/assembly.py`; see Motherboard 3D).
+
+## Motherboard 3D
+`ref/endgame_motherboard_3d.3mf` differs from the board we have:
+- It is drawn from the rev10 KiCad; our board is rev7. The clashes this causes are under Accepted exceptions in `todo.md`.
+- The `.3mf` is the source: its switches are the D2LS-21 model (`eccc697`), while the STEP beside it still has the 5.6 × 5.6 × 2.5 placeholder boxes. Converting the STEP again would overwrite the switches.
 
 ## Fasteners and magnets
 Stock efog hardware, reused.
