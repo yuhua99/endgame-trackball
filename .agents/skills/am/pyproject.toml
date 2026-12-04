@@ -1,0 +1,22 @@
+[project]
+name = "agent-modeling"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "lxml>=6.2.1",
+    "manifold3d>=3.5.5",
+    "moderngl>=5.13.0",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "scipy>=1.18.1",
+    "trimesh>=5.2.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "am"
+module-root = ""

@@ -22,7 +22,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - Hardware: reuse stock efog parts only.
 
 ## Workflow
-- Mechanical parts: use the `am` skill (the `am` package is the sibling checkout `../agent-modeling`; run model scripts with `uv run --project ../agent-modeling`). PCB: use the `pcb` skill.
+- Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`). PCB: use the `pcb` skill.
 - Parts are meshes: `shell/*.3mf`, `roller/roller.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` and `pcb/` keep their STEPs; the `.3mf` beside each is what am reads.
 - Measure fits against `ref/original/*.3mf` and `ref/endgame_motherboard_3d.3mf`; report clearances in mm.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).

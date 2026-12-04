@@ -10,7 +10,7 @@ repo's git-ignored `tmp/figures/`. `S` below is this skill's `scripts/` folder.
 
 ## Steps
 
-1. **Write a figure script** `tmp/figures/<topic>.py` (run it with `uv run --project ../agent-modeling`): one
+1. **Write a figure script** `tmp/figures/<topic>.py` (run it with `uv run --project .agents/skills/am`): one
    `am.snapshot` per picture.
    - Crop to the area of interest with a window box (`part ^ am.Manifold.cube(...)`); for a section, trim the
      parts at the section plane (`trim_by_plane`) and look along its normal.
