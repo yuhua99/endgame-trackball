@@ -5,6 +5,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 ## Layout
 - `ref/` — read-only references: stock shells in `ref/original/`, motherboard and sensor-board 3D, datasheet images, photos of an assembled stock bottom.
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC.
+- `shell/flexures/` — the 24 top-shell hinges as meshes (`hinges.3mf`) and their layout (`plan.json`: axis `eb`→`ef`, moves, `free` span from `eb`), read by the pressed-hinge check. Moving a hinge in the top shell updates its mesh, `eb`/`ef` and `free` here.
 - `todo.md` — open work. Read before starting; tick items when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Tell every reviewer of a geometry or PCB change to read it and apply it.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
@@ -25,6 +26,7 @@ Fork of the efog Endgame trackball: replace the stock encoder with side rollers 
 - Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`). PCB: use the `pcb` skill.
 - Parts are meshes: `shell/*.3mf`, `roller/roller.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` and `pcb/` keep their STEPs; the `.3mf` beside each is what am reads.
 - Measure fits against `ref/original/*.3mf` and `ref/endgame_motherboard_3d.3mf`; report clearances in mm.
+- After changing a shell, the roller, a hinge or the daughter PCB's 3D, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0; tell the reviewer to run it too. A clash the user accepts goes into its `ACCEPTED` with the reason.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Model scripts: time one pass before looping booleans or probes; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
 - Fix faulty geometry at the modelling step that made it (extend tools 0.01 mm past coplanar faces); a part is done when every label loads `NoError` with the intended body count.
