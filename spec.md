@@ -16,6 +16,13 @@ lug holes    2 × 1.8 (X) × 2.1 (Y), centers at X = ±4.5
   Sources: `ref/alps_ec10e_mounting_holes.png`, `ref/alps_ec10e_dimensions.png` (Alps EC10E catalog), `ref/kailh_cen975512r13_pcb_layout.png` (Kailh 5.5 mm spec, same numbers).
 - Pinout: common C is an end pin, not the middle. Alps front view reads A B C. Working reference footprint (github.com/christrotter/mouse-encoder-pcb, tested with Alps/TTC/Kailh), top view: lugs at Y=+1, pins at Y=−1, A at X=−2.5, B at 0, C (GND) at X=+2.5. Swapping A/B only reverses scroll direction.
 
+## Motherboard switches: Omron D2LS-21
+The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog_bottom_assembled_angle.jpg`). The KiCad footprint is `SW-SMD_TC-5608-Y`, the same pad pattern. Source: Omron datasheet B122-E1, drawing in `ref/omron_d2ls_drawing.png`.
+- Body 8.6 × 4.8, top 3.0 above the PCB (0.05 standoff); terminals 11.2 tip to tip, 1.4 wide.
+- Plunger 1.0 (along the body) × 1.7, centre 3.16 from one body end: 1.14 off the footprint origin toward pad 1 (where the stock nubs sit), on the line of the two Ø1.1 locating holes.
+- Free position (FP) 3.5 ± 0.2 and operating position (OP) 3.2 ± 0.2 above the PCB; overtravel ≥ 0.1, movement differential ≤ 0.12; operating force 0.6 ± 0.2 N.
+- `ref/endgame_motherboard_3d.3mf` carries this outline (body, plunger at FP, terminals) in the 8 switch labels; the STEP beside it keeps the 5.6 × 5.6 × 2.5 placeholder boxes.
+
 ## Fasteners and magnets
 Stock efog hardware, reused.
 - Heat-set insert M2×3.5×2.5: OD 3.5, length 2.5.
