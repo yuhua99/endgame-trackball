@@ -27,6 +27,7 @@ The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog
 `ref/endgame_motherboard_3d.3mf` differs from the board we have:
 - It is drawn from the rev10 KiCad; our board is rev7. The clashes this causes are under Accepted exceptions in `todo.md`.
 - The `.3mf` is the source: its switches are the D2LS-21 model (`eccc697`), while the STEP beside it still has the 5.6 × 5.6 × 2.5 placeholder boxes. Converting the STEP again would overwrite the switches.
+- Its two rear corners (−Y) are cut to the KiCad outline, R16 about (±16.5, −26.5); the STEP still has R4 corners reaching (±32.5, −42.5).
 
 ## Fasteners and magnets
 Stock efog hardware, reused.
