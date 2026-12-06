@@ -1,6 +1,6 @@
 # Design standards
 
-The reviewer applies these rules to every shell, roller and PCB change. Each rule records a decision the user made. Flag any change that breaks one.
+The reviewer applies these rules to every shell, wheel and PCB change. Each rule records a decision the user made. Flag any change that breaks one.
 
 ## Appearance
 - Do not cut or fill a clean continuous face or curve to clear a part. When a part clashes in an area we did not change, first compare against the stock shell and check the part placement; only then consider changing the shell.
@@ -11,7 +11,7 @@ The reviewer applies these rules to every shell, roller and PCB change. Each rul
 
 ## Scope
 - Top shell: each button hangs only on its double-leaf flexures; nothing else may hang under or press on the buttons.
-- Top-shell flexures follow the tested reference compliant shell (`/win_mnt/endgame-top-shell/reference_compliant.step`): keep each leaf's position, direction and length. Resolve a real clash with the smallest slide or sideways move; never rotate a leaf without the user's approval. Bottom-shell parts (rollers, daughter PCBs) keep clear of the buttons and flexures.
+- Top-shell flexures follow the tested reference compliant shell (`/win_mnt/endgame-top-shell/reference_compliant.step`): keep each leaf's position, direction and length. Resolve a real clash with the smallest slide or sideways move; never rotate a leaf without the user's approval. Bottom-shell parts (wheels, encoder boards) keep clear of the buttons and flexures.
 - Keep the 0.5 mm steps on the motherboard supports.
 
 ## Fit claims

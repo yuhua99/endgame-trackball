@@ -17,7 +17,7 @@ from assembly import load, merge
 
 GAP = 0.6
 TOL = 0.01
-SOURCES = ("shell/bottom_case.3mf", "shell/top_case.3mf", "roller/roller.3mf", "shell/flexures/hinges.3mf")
+SOURCES = ("shell/bottom_case.3mf", "shell/top_case.3mf", "shell/flexures/hinges.3mf")
 
 # (part, part): (gap at least mm, overlap at most mm3, why); {s} stands for both sides, R and L.
 ACCEPTED = {
@@ -25,6 +25,7 @@ ACCEPTED = {
     ("bottom", "mb"): (0, 0, "motherboard on its supports"),
     ("bottom", "sensorL"): (0.0057, 0, "sensor PCB on its seat"),
     ("bottom", "sensorR"): (0, 0.1283, "sensor PCB on its seat; the stock bottom overlaps it 0.1405"),
+    ("bottom", "pcb{s}"): (0, 0, "stock encoder board flat on the floor"),
     ("bottom", "chip{s}"): (0.31, 0, "PAW3395 chip end over the recess lowered in 07862d4"),
     ("bottom", "sensor_3"): (0.3586, 0, "sensor-board part over the recess; the stock bottom overlaps it"),
     ("bottom", "sensor_4"): (0.5692, 0, "sensor-board part; stock the same"),
@@ -33,11 +34,6 @@ ACCEPTED = {
     ("bottom", "sensor_15"): (0.2437, 0, "sensor-board part over the recess; the stock bottom overlaps it"),
     ("bottom", "sensor_17"): (0.5846, 0, "sensor-board part; stock the same"),
     ("bottom", "sensor_21"): (0.2295, 0, "sensor-board part; stock 0.2295"),
-    ("bottom", "pcb{s}"): (0, 0, "daughter PCB in its snap seat"),
-    ("bottom", "fpc{s}"): (0.4, 0, "FPC connector beside the PCB seat"),
-    ("bottom", "enc{s}"): (0.175, 0, "encoder beside the PCB seat"),
-    ("bottom", "rotor{s}"): (0.286, 0, "encoder rotor beside the PCB seat"),
-    ("bottom", "roller{s}"): (0.046, 0, "roller journals in their U seats"),
     ("top", "mb"): (0, 2.5165, "ball-cup rib through the motherboard 3D: 3D is rev10, the board rev7; stock 2.89"),
     ("top", "mb_52"): (0, 0.6149, "ball-cup rib on the ENC.R connector: rev10 3D; stock 0.62"),
     ("top", "sw35"): (0, 0.3393, "top-button nub 0.2 into the plunger: stock preload, kept by the user"),
@@ -45,13 +41,8 @@ ACCEPTED = {
     **{("top", f"sw{i}"): (0, 0, "nub touches the plunger at FP, as stock") for i in (9, 20, 28, 65, 66, 70)},
     ("top", "mb_18"): (0.5875, 0, "stock the same"),
     ("top", "mb_44"): (0.59, 0, "front-wall clearance"),
-    ("top", "enc{s}"): (0.362, 0, "top shell over the encoder"),
-    ("top", "roller{s}"): (0.45, 0, "top shell over the roller"),
     ("mb", "sensorL"): (0, 0.0442, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, open"),
     ("mb", "sensorR"): (0, 0.0219, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, open"),
-    ("mb", "enc{s}"): (0.15, 0, "encoder lug tips at the motherboard edge"),
-    ("enc{s}", "roller{s}"): (0.3, 0, "roller beside the encoder"),
-    ("rotor{s}", "roller{s}"): (0, 0.633, "hex shaft in the encoder 3D's round bore; the real bore is hex"),
 }
 ACCEPTED = {tuple(n.format(s=s) for n in k): v for k, v in ACCEPTED.items() for s in "RL"}
 

@@ -2,19 +2,18 @@
 
 Dimensions of the parts we buy or reuse, with sources. Model geometry (positions, clearances) lives in the meshes and KiCad files, not here; Motherboard 3D lists where its mesh differs from the real board.
 
-## Encoder: TTC 1035111112000
-TTC (Huizhou Trantek) 103 series conventional encoder, through shaft (直通轴). Sold as "TTC 藍芯 5mm"; official installation height is 5.1 mm (TTC has no 5.0 mm part).
-- 24 detents / 12 pulses, A/B two-phase, hex bore 1.74±0.02 mm, torque 14–26 gf·cm.
-- Outline: `ref/ttc_103_drawing.png` (TTC, from https://www.ttc9.com/productdetails/34.html). "安装脚距 11.60" is the splayed lug-tip width, not the PCB hole spacing. Installation height = PCB surface to shaft center.
-- TTC publishes no PCB layout. TTC 103 / E203, Alps EC10E and Kailh mouse encoders share one mounting pattern (drop-in interchangeable); use it:
+## Encoder board: stock efog `encoders-upgrade`
+One per rear bottom corner, reused as is: `../endgame-trackball-hardware/encoders-upgrade/encoders_upgrade.kicad_pcb`.
+- Board 24 × 9 × 1.6, R4 corners; KiCad board origin (134.774599, 96.202701). The EC05E footprint at (149.4128, 99.90109) is the scroll axis.
+- 2 × M2 holes Ø2.1 at board-local (3.73, 2.57) and (20.9, 6.15) (KiCad u right, v down), 17.54 apart. Board window under the EC05E about 4.2 × 4.0.
+- FPC connector JS AFH34-S08FIA-1H (8P 0.5 mm, stock pinout) at board-local (5.22, 6.72), turned 180°.
+- In the trackball the board lies flat on the floor (z −0.2); the board is turned about the axis, not mirrored: left −120°, right −80° (`ENCODERS` in `tools/assembly.py`).
+- `ref/encoders_upgrade_3d.3mf` is ahead of its STEP: `kicad-cli pcb export step --board-only --user-origin 149.4128x99.90109mm` gives the 24.1 × 9.1 bounding box as the outline (the Edge.Cuts has a 0.013 gap on the top edge), 1.51 thick and no M2 holes. The mesh has the Edge.Cuts outline, 1.6 thickness, the M2 holes, and outline boxes for the EC05E (5.9 × 6.2 × 2.7 body, lugs 7.6 × 2.6, hex bore 1.75 across flats) and the FPC connector (8.4 × 4.2 × 1.0). Its origin is the axis, y = −KiCad y.
 
-```
-signal pins  3 × Ø1.0 hole, pitch 2.5 (A, B, C)
-lug holes    2 × 1.8 (X) × 2.1 (Y), centers at X = ±4.5
-             lug row offset 2.0 from the signal pin row (toward the body)
-```
-  Sources: `ref/alps_ec10e_mounting_holes.png`, `ref/alps_ec10e_dimensions.png` (Alps EC10E catalog), `ref/kailh_cen975512r13_pcb_layout.png` (Kailh 5.5 mm spec, same numbers).
-- Pinout: common C is an end pin, not the middle. Alps front view reads A B C. Working reference footprint (github.com/christrotter/mouse-encoder-pcb, tested with Alps/TTC/Kailh), top view: lugs at Y=+1, pins at Y=−1, A at X=−2.5, B at 0, C (GND) at X=+2.5. Swapping A/B only reverses scroll direction.
+## Encoder: Alps EC05E1220401
+Source: Alps EC05E catalog drawings `ref/alps_ec05e_dimensions.png`, `ref/alps_ec05e_mounting.png`.
+- Body 5.7 wide (7.6 over the lugs), 2.5 / 3.7 from the axis, 2.7 above the PCB.
+- Hex shaft hole, 2.7 long: entry face 1.73 +0.05/0 across flats, far face 1.72 +0.03/−0.02.
 
 ## Motherboard switches: Omron D2LS-21
 The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog_bottom_assembled_angle.jpg`). The KiCad footprint is `SW-SMD_TC-5608-Y`, the same pad pattern. Source: Omron datasheet B122-E1, drawing in `ref/omron_d2ls_drawing.png`.
@@ -36,7 +35,3 @@ Stock efog hardware, reused.
 
 ## M2 self-tap hole
 Trilobe hole for an M2 screw tapping directly into MJF PA12, copied from the BTU-base screw holes in `shell/bottom_case.3mf` (e.g. at X −23.7, Y 16.0): inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.
-
-## Daughter PCB
-- FR-4, 1.6 mm, JLCPCB.
-- FPC connector: JS AFH34-S08FIA-1H, 8P 0.5 mm pitch (stock pinout).

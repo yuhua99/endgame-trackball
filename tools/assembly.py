@@ -6,11 +6,8 @@ import am
 from am import Manifold
 
 SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
-
-
-def left(m):
-    """The left-side copy of a right-side daughter PCB part or roller."""
-    return m.rotate([0, 180, 0]).translate([0, 0, 14.4])
+# stock encoder board per rear corner: scroll axis and turn of the board about it (not mirrored)
+ENCODERS = {"R": ((30.17, -40.38), -80), "L": ((-30.17, -40.38), -120)}
 
 
 def merge(ms):
@@ -21,8 +18,8 @@ def load():
     """{unit: {name: Manifold}}; a unit is parts fixed to each other (a board and what is soldered on it).
 
     Names: bottom, top; mb (board), sw<label> (the 8 D2LS switches), mb_<label> (other motherboard parts);
-    sensorL/sensorR (PCB), chipL/chipR, sensor_<label> (other sensor-board parts); pcb, fpc, enc (body and
-    pins), rotor and roller with an R or L suffix.
+    sensorL/sensorR (PCB), chipL/chipR, sensor_<label> (other sensor-board parts); pcb, enc (EC05E) and fpc
+    (FPC connector) of the stock encoder board with an R or L suffix, flat on the floor at z -0.2.
     """
     units = {
         "bottom": {"bottom": am.load("shell/bottom_case.3mf")["bottom_case_0"]},
@@ -37,10 +34,7 @@ def load():
     for k, m in am.load("ref/paw3395_sensor_boards_3d.3mf").items():
         i = k.rsplit("_", 1)[1]
         units["sensor"][names.get(i, f"sensor_{i}")] = m
-    d = list(am.load("pcb/ttc_encoder_daughter_3d.3mf").values())
-    daughter = {"pcb": d[0], "fpc": d[1], "enc": merge([d[2]] + d[4:]), "rotor": d[3]}
-    roller = am.load("roller/roller.3mf")["roller_0"]
-    for side, place in (("R", lambda m: m), ("L", left)):
-        units[f"daughter{side}"] = {f"{n}{side}": place(m) for n, m in daughter.items()}
-        units[f"roller{side}"] = {f"roller{side}": place(roller)}
+    board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoders_upgrade_3d.3mf").values()))
+    for side, ((x, y), turn) in ENCODERS.items():
+        units[f"enc{side}"] = {f"{n}{side}": m.rotate([0, 0, turn]).translate([x, y, -0.2]) for n, m in board.items()}
     return units
