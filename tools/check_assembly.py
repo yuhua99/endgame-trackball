@@ -1,9 +1,9 @@
 """Interference check of the assembled trackball (tools/assembly.py).
 
 Reports every pair of parts from different units closer than GAP mm that ACCEPTED does not cover, and every
-label of a source mesh that does not read back as one body (am.load raises on one that is not NoError), and every top-shell hinge
-(shell/flexures/) closer than 0.5 to a part below it, or 0.3 with its button pressed. Exit status 1 when it
-reports anything.
+label of a source mesh that does not read back as one body (am.load raises on one that is not NoError), every top-shell hinge
+(shell/flexures/) closer than 0.5 to a part below it, or 0.3 with its button pressed by TRAVEL, and every hinge reaching
+below the lowest switch nub. Exit status 1 when it reports anything.
 
     uv run --project .agents/skills/am tools/check_assembly.py
 """
@@ -13,11 +13,12 @@ import sys
 
 import am
 import numpy as np
-from assembly import load, merge
+from assembly import SWITCHES, load, merge
 
 GAP = 0.6
 TOL = 0.01
 SOURCES = ("shell/bottom_case.3mf", "shell/top_case.3mf", "shell/flexures/hinges.3mf")
+TRAVEL = 0.3  # button travel until the nub, preloaded 0.2 on the plunger, sits on the switch body
 
 # (part, part): (gap at least mm, overlap at most mm3, why); {s} stands for both sides, R and L.
 ACCEPTED = {
@@ -36,11 +37,11 @@ ACCEPTED = {
     ("bottom", "sensor_21"): (0.2295, 0, "sensor-board part; stock 0.2295"),
     ("top", "mb"): (0, 2.5165, "ball-cup rib through the motherboard 3D: 3D is rev10, the board rev7; stock 2.89"),
     ("top", "mb_52"): (0, 0.6149, "ball-cup rib on the ENC.R connector: rev10 3D; stock 0.62"),
-    ("top", "sw35"): (0, 0.3393, "top-button nub 0.2 into the plunger: stock preload, kept by the user"),
-    ("top", "sw63"): (0, 0.3393, "top-button nub 0.2 into the plunger: stock preload, kept by the user"),
-    **{("top", f"sw{i}"): (0, 0, "nub touches the plunger at FP, as stock") for i in (9, 20, 28, 65, 66, 70)},
+    **{("top", f"sw{i}"): (0, 0.34, "nub 0.2 into the plunger: every button preloaded 0.2, user decision")
+       for i in (9, 20, 28, 35, 63, 66)},
+    **{("top", f"sw{i}"): (0, 0.2275, "side-low nub, narrower than the plunger, 0.2 into it: preload, user decision")
+       for i in (65, 70)},
     ("top", "mb_18"): (0.5875, 0, "stock the same"),
-    ("top", "mb_44"): (0.59, 0, "front-wall clearance"),
     ("mb", "sensorL"): (0, 0.0442, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, open"),
     ("mb", "sensorR"): (0, 0.0219, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, open"),
 }
@@ -68,6 +69,12 @@ def press(hinge, p, travel):
     return hinge.refine_to_length(0.25).warp(f)
 
 
+def nub_tip(top, switch):
+    """Lowest top-shell point above the switch plunger (its topmost 0.1 mm)."""
+    b = switch.trim_by_plane([0, 0, 1], switch.bounding_box()[5] - 0.1).bounding_box()
+    return min(s[0] for s in am.line(top, x=(b[0] + b[3]) / 2, y=(b[1] + b[4]) / 2) if s[0] > b[5] - 1)
+
+
 def main():
     bad = 0
     for path in SOURCES:
@@ -88,10 +95,14 @@ def main():
         print(f"stale: {a} - {b} is now {GAP} or more apart; drop it from ACCEPTED")
         bad += 1
     below = {u: merge(parts.values()) for u, parts in units.items() if u != "top"}
+    nub = min(nub_tip(units["top"]["top"], units["mb"][f"sw{s}"]) for s in SWITCHES)
     plan = json.load(open("shell/flexures/plan.json"))
     for k, hinge in am.load("shell/flexures/hinges.3mf").items():
         p = plan[int(k.rsplit("_", 1)[1])]
-        pressed = press(hinge, p, 0.9 if p["btn"].startswith("top") else 1.1)
+        if hinge.bounding_box()[2] < nub - TOL:
+            print(f"{k} {p['btn']}: reaches z {hinge.bounding_box()[2]:.3f}, below the nubs at {nub:.3f}")
+            bad += 1
+        pressed = press(hinge, p, TRAVEL)
         for u, m in below.items():
             static, low = am.dist(hinge, m, 1)[0], am.dist(pressed, m, 1)[0]
             if static < 0.5 - TOL or low < 0.3 - TOL:
