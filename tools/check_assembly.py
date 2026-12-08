@@ -47,8 +47,8 @@ ACCEPTED = {
     **{("top", f"sw{i}"): (0, 0.2275, "side-low nub, narrower than the plunger, 0.2 into it: preload, user decision")
        for i in (65, 70)},
     ("top", "mb_18"): (0.5875, 0, "stock the same"),
-    ("mb", "sensorL"): (0, 0.0442, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, open"),
-    ("mb", "sensorR"): (0, 0.0219, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, open"),
+    ("mb", "sensorL"): (0, 0.0442, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, accepted"),
+    ("mb", "sensorR"): (0, 0.0219, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, accepted"),
 }
 ACCEPTED = {tuple(n.format(s=s) for n in k): v for k, v in ACCEPTED.items() for s in "RL"}
 
