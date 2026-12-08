@@ -28,7 +28,7 @@ ACCEPTED = {
     ("bottom", "sensorR"): (0, 0.1283, "sensor PCB on its seat; the stock bottom overlaps it 0.1405"),
     ("bottom", "pcb{s}"): (0, 0, "stock encoder board flat on the floor"),
     ("bottom", "enc{s}"): (0.3, 0, "shell bridge (lower wheel bearing) over the EC05E"),
-    ("bottom", "wheel{s}"): (0, 0, "wheel web rests on the shell bridge (thrust face); hub 0.1 radial in its bore, 0.4 to the opening"),
+    ("bottom", "wheel{s}"): (0, 0, "wheel web rests on the shell bridge (thrust face); hub 0.1 radial in its bore, 0.5 to the opening"),
     ("top", "wheel{s}"): (0.1, 0, "upper shaft in the bearing-post hole, 0.1 radial, 0.2 under its bottom"),
     ("mb", "wheel{s}"): (0.4, 0, "wheel top 0.4 under the motherboard"),
     ("enc{s}", "wheel{s}"): (0.025, 0, "hex 1.70 in the EC05E hole (1.75 in the 3D); hub end 0.3 over the body"),
