@@ -7,7 +7,7 @@ from am import Manifold
 
 SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
 # stock encoder board per rear corner: scroll axis and turn of the board about it (not mirrored)
-ENCODERS = {"R": ((30.17, -40.38), -80), "L": ((-30.17, -40.38), -120)}
+ENCODERS = {"R": ((31.93, -40.38), -90), "L": ((-31.93, -40.38), -180)}
 
 
 def merge(ms):

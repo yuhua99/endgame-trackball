@@ -7,7 +7,7 @@ One per rear bottom corner, reused as is: `../endgame-trackball-hardware/encoder
 - Board 24 × 9 × 1.6, R4 corners; KiCad board origin (134.774599, 96.202701). The EC05E footprint at (149.4128, 99.90109) is the scroll axis.
 - 2 × M2 holes Ø2.1 at board-local (3.73, 2.57) and (20.9, 6.15) (KiCad u right, v down), 17.54 apart. Board window under the EC05E about 4.2 × 4.0.
 - FPC connector JS AFH34-S08FIA-1H (8P 0.5 mm, stock pinout) at board-local (5.22, 6.72), turned 180°.
-- In the trackball the board lies flat on the floor (z −0.2); the board is turned about the axis, not mirrored: left −120°, right −80° (`ENCODERS` in `tools/assembly.py`).
+- In the trackball the board lies flat on the floor (z −0.2) with the scroll axis at (±31.93, −40.38), the centre of the R13.22 rear corners; the board is turned about the axis, not mirrored: left −180°, right −90° (`ENCODERS` in `tools/assembly.py`).
 - `ref/encoders_upgrade_3d.3mf` is ahead of its STEP: `kicad-cli pcb export step --board-only --user-origin 149.4128x99.90109mm` gives the 24.1 × 9.1 bounding box as the outline (the Edge.Cuts has a 0.013 gap on the top edge), 1.51 thick and no M2 holes. The mesh has the Edge.Cuts outline, 1.6 thickness, the M2 holes, and outline boxes for the EC05E (5.9 × 6.2 × 2.7 body, lugs 7.6 × 2.6, hex bore 1.75 across flats) and the FPC connector (8.4 × 4.2 × 1.0). Its origin is the axis, y = −KiCad y.
 
 ## Encoder: Alps EC05E1220401

@@ -27,6 +27,7 @@ ACCEPTED = {
     ("bottom", "sensorL"): (0.0057, 0, "sensor PCB on its seat"),
     ("bottom", "sensorR"): (0, 0.1283, "sensor PCB on its seat; the stock bottom overlaps it 0.1405"),
     ("bottom", "pcb{s}"): (0, 0, "stock encoder board flat on the floor"),
+    ("bottom", "enc{s}"): (0.3, 0, "shell bridge (lower wheel bearing) over the EC05E"),
     ("bottom", "chip{s}"): (0.31, 0, "PAW3395 chip end over the recess lowered in 07862d4"),
     ("bottom", "sensor_3"): (0.3586, 0, "sensor-board part over the recess; the stock bottom overlaps it"),
     ("bottom", "sensor_4"): (0.5692, 0, "sensor-board part; stock the same"),
