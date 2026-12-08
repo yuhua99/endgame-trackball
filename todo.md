@@ -3,7 +3,6 @@
 Open work. Finished items, with their measurements and the user's decisions, are in `docs/log.md`.
 
 - [ ] Top-shell flexures: MJF test print of the 0.6 mm leaves and the button posts before ordering the shell.
-- [ ] Scroll wheel grip: the outer face is plain for the hex and bearing test print (user); the stock wheel has ridges.
 
 ## Accepted exceptions
 
