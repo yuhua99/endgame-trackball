@@ -19,7 +19,7 @@ Every part is a mesh: inputs are `.3mf`, `.glb` or `.stl`, outputs the same.
 ## API
 
 `am` re-exports manifold3d's `Manifold`, `CrossSection`, `OpType` and `JoinType` and adds `load`, `export`,
-`snapshot`, `dfm`, `report`, `lap` and the probes `sec`, `line`, `dist`, `travel`, `diff`, `sym`; `help(am.<name>)`
+`snapshot`, `view`, `dfm`, `report`, `lap` and the probes `sec`, `line`, `dist`, `travel`, `diff`, `sym`; `help(am.<name>)`
 documents each. For lines and arcs, fillets, chamfers, freeform surfaces, sweeps, lofts or a split by a surface, read
 [references/shapes.md](references/shapes.md).
 
@@ -65,6 +65,11 @@ am.export({"shell": part}, "out/shell.3mf")
 - Look at every change with `am.snapshot` and read the PNG: the whole part first, then each changed area with
   `at`/`size`, from the sides that show it; trim away what stands between the area and the eye. A number comes
   from the probes, never from a picture.
+- When the person should turn a part or point at a spot, serve it with `am.view(parts)`, or files with
+  `uv run --project .agents/skills/am python -m am A.3mf ...`, in the background, and give them the
+  `view:` URL it prints. They click to pin notes and paste back text or a PNG: each pin names
+  its label, point and normal in am's mm, with the view direction. Look there with
+  `am.snapshot(parts, view=<direction>, at=<point>, size=...)` and the probes before changing anything.
 - Check every part you create or change for printing with `am.dfm(part)` (MJF PA12, general-practice limits, not
   the print shop's); pass a dict only for parts printed together where they stand. Fix each error where it points,
   or report why the request needs it; fix a warning when that leaves the request intact, else report it.

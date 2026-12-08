@@ -1,0 +1,159 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>am view</title>
+<style>
+  body { margin: 0; display: flex; height: 100vh; font: 13px sans-serif; }
+  #view { flex: 1; min-width: 0; }
+  #side { width: 320px; overflow-y: auto; padding: 8px; background: #f0f3f6; border-left: 1px solid #ccc; }
+  #side label { display: block; margin: 2px 0; }
+  .swatch { display: inline-block; width: 12px; height: 12px; vertical-align: middle; margin-right: 4px; }
+  .note { margin: 6px 0; padding: 4px; background: #fff; border: 1px solid #ddd; }
+  .note textarea { width: 100%; box-sizing: border-box; }
+  button { margin: 2px 2px 2px 0; }
+</style>
+<script type="importmap">{"imports": {"three": "./three.module.min.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="side">
+  <div id="parts"></div>
+  <hr>
+  <div>點擊零件放一個 pin；拖曳旋轉，右鍵平移，滾輪縮放。</div>
+  <button id="copy-text">複製文字</button><button id="copy-image">複製圖片</button><button id="fit">全部顯示</button>
+  <div id="status"></div>
+  <div id="notes"></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "./OrbitControls.js";
+
+const container = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+container.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf0f3f6);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 1.2));
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 1e5);
+camera.up.set(0, 0, 1);
+const light = new THREE.DirectionalLight(0xffffff, 1.5);
+camera.add(light);
+light.position.set(0.5, 1, 1);
+scene.add(camera);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.addEventListener("change", render);
+
+const parts = await (await fetch("parts.json")).json();
+const meshes = [];
+const box = new THREE.Box3();
+for (const [k, p] of parts.entries()) {
+  const buf = await (await fetch("mesh/" + k)).arrayBuffer();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buf, 0, p.verts * 3), 3));
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.verts * 12, p.tris * 3), 1));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: p.color, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  mesh.name = p.label;
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: 0x222222 })));
+  scene.add(mesh);
+  meshes.push(mesh);
+  geometry.computeBoundingBox();
+  box.union(geometry.boundingBox);
+  const row = document.createElement("label");
+  row.innerHTML = `<input type="checkbox" checked><span class="swatch" style="background:${p.color}"></span>${p.label}`;
+  row.querySelector("input").onchange = (e) => { mesh.visible = e.target.checked; render(); };
+  document.getElementById("parts").appendChild(row);
+}
+function fit() {
+  const visible = new THREE.Box3();
+  for (const m of meshes) if (m.visible) visible.union(m.geometry.boundingBox);
+  const sphere = (visible.isEmpty() ? box : visible).getBoundingSphere(new THREE.Sphere());
+  controls.target.copy(sphere.center);
+  camera.position.copy(sphere.center).add(new THREE.Vector3(1, -1, 0.8).normalize().multiplyScalar(sphere.radius / Math.sin(THREE.MathUtils.degToRad(15))));
+  controls.update();
+  render();
+}
+
+function resize() {
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  render();
+}
+
+function render() {
+  camera.near = camera.position.distanceTo(controls.target) / 1000;
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+}
+
+const notes = [];
+let pins = 0;
+const fmt = (v) => `(${v.toArray().map((x) => x.toFixed(2)).join(", ")})`;
+
+function numberSprite(n) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#d32f2f";
+  g.beginPath(); g.arc(32, 32, 30, 0, 2 * Math.PI); g.fill();
+  g.fillStyle = "#fff"; g.font = "bold 36px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(String(n), 32, 34);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, sizeAttenuation: false }));
+  sprite.scale.set(0.04, 0.04, 1);
+  sprite.renderOrder = 1;
+  return sprite;
+}
+
+function addNote(hit) {
+  const n = ++pins;
+  const note = { n, label: hit.object.name, point: hit.point.clone(), normal: hit.face.normal.clone(), text: "" };
+  note.sprite = numberSprite(n);
+  note.sprite.position.copy(note.point);
+  scene.add(note.sprite);
+  const el = document.createElement("div");
+  el.className = "note";
+  el.innerHTML = `<b>#${n}</b> ${note.label} ${fmt(note.point)} <button>刪除</button><textarea rows="2"></textarea>`;
+  el.querySelector("textarea").oninput = (e) => { note.text = e.target.value; };
+  el.querySelector("button").onclick = () => { scene.remove(note.sprite); el.remove(); notes.splice(notes.indexOf(note), 1); render(); };
+  document.getElementById("notes").appendChild(el);
+  el.querySelector("textarea").focus();
+  notes.push(note);
+  render();
+}
+
+let down;
+renderer.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (e.button !== 0 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+  const hit = ray.intersectObjects(meshes.filter((m) => m.visible), false)[0];
+  if (hit) addNote(hit);
+});
+
+function status(text) { document.getElementById("status").textContent = text; }
+
+document.getElementById("copy-text").onclick = () => {
+  const eye = camera.position.clone().sub(controls.target).normalize();
+  const hidden = meshes.filter((m) => !m.visible).map((m) => m.name);
+  const lines = [`am view feedback: view direction ${fmt(eye)}, target ${fmt(controls.target)}` + (hidden.length ? `, hidden: ${hidden.join(", ")}` : "")];
+  for (const note of notes) lines.push(`#${note.n} ${note.label} at ${fmt(note.point)} normal ${fmt(note.normal)}: ${note.text}`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => status("已複製文字"), (e) => status("複製失敗：" + e.message));
+};
+
+document.getElementById("copy-image").onclick = () => {
+  render();
+  const blob = new Promise((done) => renderer.domElement.toBlob(done, "image/png"));
+  navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(() => status("已複製圖片"), (e) => status("複製失敗：" + e.message));
+};
+
+document.getElementById("fit").onclick = fit;
+addEventListener("resize", resize);
+resize();
+fit();
+</script>
+</body>
+</html>
