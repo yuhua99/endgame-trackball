@@ -22,7 +22,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 - Hardware: reuse stock efog parts only.
 
 ## Workflow
-- Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`). PCB: use the `pcb` skill.
+- Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`).
 - Parts are meshes: `shell/*.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` keeps its STEPs; the `.3mf` beside each is what am reads, converted from the STEP except where `spec.md` says the `.3mf` is ahead.
 - Measure fits on the assembly from `tools/assembly.py` (`load()` gives every part in place; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
 - After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0; tell the reviewer to run it too. A clash the user accepts goes into its `ACCEPTED` with the reason, and a line under Accepted exceptions in `todo.md`.

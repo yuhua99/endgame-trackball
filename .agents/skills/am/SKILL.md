@@ -11,10 +11,9 @@ Every part is a mesh: inputs are `.3mf`, `.glb` or `.stl`, outputs the same.
 
 ## Inputs
 
-- `am.load(path)` gives `{label: Manifold}` (an `.stl` is one label, its file stem).
 - A STEP is converted once and the mesh becomes the part's source:
   `uv run --project .agents/skills/am --with cadquery-ocp-novtk .agents/skills/am/scripts/step2mesh.py IN.step OUT.3mf`
-  (one label per solid, `<stem>_<index>`). A gap it reports is a fault in the STEP at that point.
+  (one label per solid, `<stem>_<index>`).
 
 ## API
 
@@ -32,7 +31,6 @@ documents each. For lines and arcs, fillets, chamfers, freeform surfaces, sweeps
 - A section or probe line lying on a face plane, an edge or a vertex can return either side: offset it by 0.01 mm.
   Tools that end on a face of the part extend 0.01 mm past it.
 - Operations are lazy: `lap` after `.volume()` or `.status()` times the operation itself.
-- `travel` sliding along a touching face runs one boolean per step; give it a coarse `step` first.
 - A result whose `status().name` is not `NoError`, an empty one, or one with more bodies than intended is a
   failed build: fix the operation that made it.
 - A boolean of a part with its own translated copies (a dilation from 6 shifted copies, say) leaves zero-volume
@@ -67,9 +65,6 @@ am.export({"shell": part}, "out/shell.3mf")
   from the probes, never from a picture.
 - When the person should turn a part or point at a spot, serve it with `am.view(parts)`, or files with
   `uv run --project .agents/skills/am python -m am A.3mf ...`, in the background, and give them the
-  `view:` URL it prints. They click to pin notes and paste back text or a PNG: each pin names
-  its label, point and normal in am's mm, with the view direction. Look there with
-  `am.snapshot(parts, view=<direction>, at=<point>, size=...)` and the probes before changing anything.
-- Check every part you create or change for printing with `am.dfm(part)` (MJF PA12, general-practice limits, not
-  the print shop's); pass a dict only for parts printed together where they stand. Fix each error where it points,
+  `view:` URL it prints. Look at each spot they pin with `am.snapshot` and the probes before changing anything.
+- Check every part you create or change for printing with `am.dfm(part)`; pass a dict only for parts printed together where they stand. Fix each error where it points,
   or report why the request needs it; fix a warning when that leaves the request intact, else report it.

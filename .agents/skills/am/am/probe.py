@@ -49,7 +49,8 @@ def travel(part, fixed, direction, max=3.0, step=0.01, eps=1e-6):
     """How far part moves along direction before it overlaps fixed by more than eps mm3, up to max.
 
     Moves by the gap while the gap exceeds step, then by step, then bisects to step/100.
-    Touching counts as free; a wall thinner than step can be skipped.
+    Touching counts as free; a wall thinner than step can be skipped. Sliding along a touching face runs one
+    boolean per step: try a coarse step first.
     """
     d = np.asarray(direction, float)
     d /= np.linalg.norm(d)

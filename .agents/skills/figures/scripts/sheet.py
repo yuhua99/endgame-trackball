@@ -2,9 +2,13 @@
 # dependencies = ["pillow"]
 # ///
 import sys
+from pathlib import Path
 from PIL import Image, ImageDraw
 from figfont import font
 out, title, *items = sys.argv[1:]
+for i in items:
+    if not Path(i.partition("=")[2]).is_file():
+        sys.exit(f"{i}: no picture at {i.partition('=')[2]!r}; give 'label=picture.png', the label without '='")
 CW = 1200
 
 

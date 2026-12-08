@@ -5,6 +5,9 @@ import sys
 from PIL import Image, ImageDraw
 from figfont import font
 out, title, *rows = sys.argv[1:]
+for r in rows:
+    if r.count("|") != 2:
+        sys.exit(f"{r}: give 'label|before.png|after.png', the label without '|'")
 rows = [r.split("|") for r in rows]
 
 

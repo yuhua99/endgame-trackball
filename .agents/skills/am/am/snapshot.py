@@ -30,6 +30,8 @@ def snapshot(parts, path, view="iso", at=None, size=None, px=(1200, 900), crease
 
     if isinstance(parts, Manifold):
         parts = {"part": parts}
+    if not all(str(label).isascii() for label in parts):
+        raise ValueError(f"labels {list(parts)}: the snapshot font draws ASCII only")
     if (at is None) != (size is None):
         raise ValueError("give at and size together")
     eye, up = VIEWS[view] if isinstance(view, str) else (view, (0, 0, 1))
