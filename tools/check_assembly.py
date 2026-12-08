@@ -17,8 +17,7 @@ from assembly import SWITCHES, load, merge
 
 GAP = 0.6
 TOL = 0.01
-SOURCES = ("shell/bottom_case.3mf", "shell/top_case.3mf", "shell/flexures/hinges.3mf",
-           "wheel/wheel_hex1.60.3mf", "wheel/wheel_hex1.65.3mf", "wheel/wheel_hex1.70.3mf")
+SOURCES = ("shell/bottom_case.3mf", "shell/top_case.3mf", "shell/flexures/hinges.3mf", "wheel/wheel.3mf")
 TRAVEL = 0.3  # button travel until the nub, preloaded 0.2 on the plunger, sits on the switch body
 
 # (part, part): (gap at least mm, overlap at most mm3, why); {s} stands for both sides, R and L.
@@ -32,7 +31,7 @@ ACCEPTED = {
     ("bottom", "wheel{s}"): (0, 0, "wheel web rests on the shell bridge (thrust face); hub 0.1 radial in its bore, 0.4 to the opening"),
     ("top", "wheel{s}"): (0.1, 0, "upper shaft in the bearing-post hole, 0.1 radial, 0.2 under its bottom"),
     ("mb", "wheel{s}"): (0.4, 0, "wheel top 0.4 under the motherboard"),
-    ("enc{s}", "wheel{s}"): (0.05, 0, "hex 1.65 in the EC05E hole (1.75 in the 3D); hub end 0.3 over the body"),
+    ("enc{s}", "wheel{s}"): (0.025, 0, "hex 1.70 in the EC05E hole (1.75 in the 3D); hub end 0.3 over the body"),
     ("bottom", "chip{s}"): (0.31, 0, "PAW3395 chip end over the recess lowered in 07862d4"),
     ("bottom", "sensor_3"): (0.3586, 0, "sensor-board part over the recess; the stock bottom overlaps it"),
     ("bottom", "sensor_4"): (0.5692, 0, "sensor-board part; stock the same"),
