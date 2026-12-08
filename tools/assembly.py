@@ -8,6 +8,7 @@ from am import Manifold
 SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
 # stock encoder board per rear corner: scroll axis and turn of the board about it (not mirrored)
 ENCODERS = {"R": ((31.93, -40.38), -90), "L": ((-31.93, -40.38), -180)}
+WHEEL = "wheel_hex1.65"  # the middle of the three hex test versions (wheel/build.py)
 
 
 def merge(ms):
@@ -19,7 +20,8 @@ def load():
 
     Names: bottom, top; mb (board), sw<label> (the 8 D2LS switches), mb_<label> (other motherboard parts);
     sensorL/sensorR (PCB), chipL/chipR, sensor_<label> (other sensor-board parts); pcb, enc (EC05E) and fpc
-    (FPC connector) of the stock encoder board with an R or L suffix, flat on the floor at z -0.2.
+    (FPC connector) of the stock encoder board with an R or L suffix, flat on the floor at z -0.2; wheelR/wheelL
+    (scroll wheel) on each axis, turned with the board so its hex lies in the EC05E hex hole.
     """
     units = {
         "bottom": {"bottom": am.load("shell/bottom_case.3mf")["bottom_case_0"]},
@@ -35,6 +37,8 @@ def load():
         i = k.rsplit("_", 1)[1]
         units["sensor"][names.get(i, f"sensor_{i}")] = m
     board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoders_upgrade_3d.3mf").values()))
+    wheel = am.load(f"wheel/{WHEEL}.3mf")[WHEEL]
     for side, ((x, y), turn) in ENCODERS.items():
         units[f"enc{side}"] = {f"{n}{side}": m.rotate([0, 0, turn]).translate([x, y, -0.2]) for n, m in board.items()}
+        units[f"wheel{side}"] = {f"wheel{side}": wheel.rotate([0, 0, turn]).translate([x, y, 0])}
     return units
