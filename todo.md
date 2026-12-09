@@ -2,7 +2,6 @@
 
 Open work. Finished items, with their measurements and the user's decisions, are in `docs/log.md`.
 
-- [ ] Top-shell flexures: MJF test print of the 0.6 mm leaves and the button posts before ordering the shell.
 
 ## Accepted exceptions
 

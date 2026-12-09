@@ -20,6 +20,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 - The wheel's hex shaft is printed on purpose: no off-the-shelf 1.7 mm metal hex shaft exists.
 - No ball bearings: the wheel turns in PA12 plain bearings in the shells.
 - Hardware: reuse stock efog parts only.
+- No test prints (user): shells and wheels are ordered once, so every fit must be right from spec and measured data.
 
 ## Workflow
 - Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`).
