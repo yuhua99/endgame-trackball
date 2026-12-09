@@ -22,3 +22,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - USB-C plug recess roof lowered 0.3 for a thicker skin above it (user) (`c49c883`).
 - Flexure test print dropped (user: the parts are ordered once) (`aa912c6`).
 - Shell split moved to the wheel's mid height (user: the top-shell and screw joints move with it, the bottom shell's motherboard and encoder-board mounts stay; a new locating tongue instead of patching the old ledges); wheel windows with round corners and an outer chamfer (user); rear-corner bottom-edge round restored (`9f86f28`).
+- Front-corner bottom edges given the straight-wall round; USB-C opening made a rounded rectangle R1.5 with a C0.4 outer edge (user: the top shell now surrounds the opening, so a simple shape instead of the D with the old sill chamfer) (`5fef795`).
