@@ -22,7 +22,7 @@ TRAVEL = 0.3  # button travel until the nub, preloaded 0.2 on the plunger, sits 
 
 # (part, part): (gap at least mm, overlap at most mm3, why); {s} stands for both sides, R and L.
 ACCEPTED = {
-    ("bottom", "top"): (0, 0, "shell split at Z 10"),
+    ("bottom", "top"): (0, 0, "shell split at Z 7.3 (the wheel's mid height)"),
     ("bottom", "mb"): (0, 0, "motherboard on its supports"),
     ("bottom", "sensorL"): (0.0057, 0, "sensor PCB on its seat"),
     ("bottom", "sensorR"): (0, 0.1283, "sensor PCB on its seat; the stock bottom overlaps it 0.1405"),

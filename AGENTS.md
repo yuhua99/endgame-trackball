@@ -12,7 +12,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 
 ## Scope
 - Change: top/bottom shell, scroll wheel.
-- Keep: motherboard, stock encoder boards and their FPC, stock floor openings, Z=10.00 mm shell split, everything not touched by the wheel.
+- Keep: motherboard, stock encoder boards and their FPC, stock floor openings, everything not touched by the wheel.
 - One wheel per rear corner, on the stock encoder board, its axis at the centre of the R13.22 rear corner. The two boards are turned differently, not mirrored (`spec.md`, Encoder board).
 
 ## Manufacturing
