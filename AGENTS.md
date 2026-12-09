@@ -6,14 +6,14 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 - `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images, photos of an assembled stock bottom. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
 - `shell/flexures/` — the 24 top-shell hinges as meshes (`hinges.3mf`) and their layout (`plan.json`: axis `eb`→`ef`, moves, `free` span from `eb`), read by the pressed-hinge check. Moving a hinge in the top shell updates its mesh, `eb`/`ef` and `free` here.
-- `todo.md` — open work and the clashes the user accepted. Read before starting; move an item to `docs/log.md` when done.
+- `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Tell every reviewer of a geometry or PCB change to read it and apply it.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
 
 ## Scope
 - Change: top/bottom shell, scroll wheel.
 - Keep: motherboard, stock encoder boards and their FPC, stock floor openings, everything not touched by the wheel.
-- One wheel per rear corner, on the stock encoder board, its axis at the centre of the R13.22 rear corner. The two boards are turned differently, not mirrored (`spec.md`, Encoder board).
+- One wheel per rear corner, on the stock encoder board; the rear corner is concentric with the wheel axis. The two boards are turned about the axis, not mirrored (`ENCODERS` in `tools/assembly.py`).
 
 ## Manufacturing
 - Shells and wheels: JLCPCB MJF nylon (PA12). Size walls, clearances, and press fits for MJF, not FDM.
@@ -22,11 +22,19 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 - Hardware: reuse stock efog parts only.
 - No test prints (user): shells and wheels are ordered once, so every fit must be right from spec and measured data.
 
+## Records
+Docs hold what the meshes and code cannot show: rules, the user's decisions and their reasons, specs of the parts we buy or reuse. Each fact has one home.
+- Geometry of our parts (positions, sizes, clearances, how a feature looks) lives in the meshes, the KiCad files and `tools/assembly.py`; a doc names the feature or the constant (`ENCODERS`) and leaves the numbers there.
+- Measurements of a change go in its commit message.
+- `docs/log.md`: one line per finished item: what changed, the user's decision and its reason, the commit.
+- Docs cite files in this repo only when git tracks them (`tmp/` is git-ignored), and files outside it by their repo or path; a commit that removes or renames a file updates every doc that names it.
+- A modelling gotcha that holds for any part goes into the `am` skill; one for a single part goes into the todo item that needs it.
+
 ## Workflow
 - Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`).
 - Parts are meshes: `shell/*.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` keeps its STEPs; the `.3mf` beside each is what am reads, converted from the STEP except where `spec.md` says the `.3mf` is ahead.
 - Measure fits on the assembly from `tools/assembly.py` (`load()` gives every part in place; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
-- After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0; tell the reviewer to run it too. A clash the user accepts goes into its `ACCEPTED` with the reason, and a line under Accepted exceptions in `todo.md`.
+- After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0; tell the reviewer to run it too. A clash the user accepts goes into its `ACCEPTED` with its limits and the reason it is accepted.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Model scripts: time one pass before looping booleans or probes; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
-- Fix faulty geometry at the modelling step that made it (extend tools 0.01 mm past coplanar faces); a part is done when every label loads `NoError` with the intended body count.
+- Fix faulty geometry at the modelling step that made it; a part is done when every label loads `NoError` with the intended body count.
