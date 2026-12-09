@@ -20,9 +20,16 @@ The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog
 - Plunger 1.0 (along the body) × 1.7, centre 3.16 from one body end: 1.14 off the footprint origin toward pad 1, on the line of the two Ø1.1 locating holes.
 - Free position (FP) 3.5 ± 0.2 and operating position (OP) 3.2 ± 0.2 above the PCB; overtravel ≥ 0.1, movement differential ≤ 0.12; operating force 0.6 ± 0.2 N.
 
+## Reset switch: XKB TS-1010-C-A
+SW9 beside the USB-C, pushed sideways toward the front wall. Footprint `KEY-SMD_TX-1010-X-X` at (45.039326, 38.376839) in `../endgame-trackball-hardware/trackball.kicad_pcb` (rev10), not turned; the actuator points to KiCad −y (the front). Source: XKB drawing TS-1010-C-A (LCSC C692458, https://www.lcsc.com/datasheet/C692458.pdf) and the XKB TS-1010 series page (https://www.helloxkb.com/Home/Goods/goodsInfo/id/25.html).
+- Body 4.70 ± 0.10 wide, 2.3 deep, 1.8 above the PCB (series page). Actuator 1.70 wide, 0.80 thick; its tip 3.50 ± 0.05 from the body back and 2.15 from the line of the two Ø0.5 locating pins (footprint y −0.32), so at footprint y −2.47.
+- The actuator's height above the PCB is not dimensioned.
+- Travel 0.15 ± 0.05; operating force 2.6 N (260 gf).
+
 ## Motherboard 3D
 `ref/endgame_motherboard_3d.3mf` differs from the board we have:
 - It is drawn from the rev10 KiCad; our board is rev7. The clashes this causes are in `ACCEPTED` in `tools/check_assembly.py`.
+- Its reset switch SW9 (`mb_44` in `tools/assembly.py`) is a 4.5 × 4.5 box, not the TS-1010 shape.
 - The `.3mf` is the source: its switches are the D2LS-21 model (`eccc697`) and its rear corners are cut to the KiCad outline (`01ac7c7`); the STEP beside it has neither. Converting the STEP again would undo both.
 
 ## Fasteners and magnets
