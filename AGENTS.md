@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear bottom corners on the stock encoder boards (EC05E), with a thicker wheel running in printed PA12 bearings instead of the MR63ZZ ball bearings; top-shell buttons on double-leaf flexures.
+Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear bottom corners on the stock encoder boards (EC05E), with a thicker wheel running in printed PA12 bearings instead of the MR63ZZ ball bearings.
 
 ## Layout
 - `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images, photos of an assembled stock bottom. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
