@@ -75,10 +75,13 @@ function fit() {
   render();
 }
 
+let pinScale;
 function resize() {
   renderer.setSize(container.clientWidth, container.clientHeight);
   camera.aspect = container.clientWidth / container.clientHeight;
   camera.updateProjectionMatrix();
+  pinScale = 48 / (camera.projectionMatrix.elements[5] * container.clientHeight);
+  for (const note of notes) note.sprite.scale.set(pinScale, pinScale, 1);
   render();
 }
 
@@ -101,7 +104,7 @@ function numberSprite(n) {
   g.fillStyle = "#fff"; g.font = "bold 36px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(String(n), 32, 34);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, sizeAttenuation: false }));
-  sprite.scale.set(0.04, 0.04, 1);
+  sprite.scale.set(pinScale, pinScale, 1);
   sprite.renderOrder = 1;
   return sprite;
 }
