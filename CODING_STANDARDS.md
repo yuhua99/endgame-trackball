@@ -11,7 +11,7 @@ The reviewer applies these rules to every shell, wheel and PCB change. Each rule
 
 ## Scope
 - Top shell: each button hangs only on its double-leaf flexures; nothing else may hang under or press on the buttons.
-- Top-shell flexures keep each leaf's plan position and direction as in `shell/flexures/`, taken from a tested reference compliant shell. Height and length may change: both leaves of a hinge end where the first of them meets a wall or post, and the shell is not grooved to lengthen them. Resolve a real clash with the smallest slide or sideways move; never rotate a leaf without the user's approval. Bottom-shell parts (wheels, encoder boards) keep clear of the buttons and flexures.
+- Top-shell hinges anchor on the ball ring or an existing frame wall where possible; do not grow a new post just to anchor a hinge. Bottom-shell parts (wheels, encoder boards) keep clear of the buttons and flexures.
 - No hinge part, leaf or post, reaches below the switch nubs. Walls and posts of the frame that hinges end in are frame, not hinge: the wheel bearing posts reach lower (user decision, hinges 0/1 end in them). Every nub preloads its plunger 0.2 mm. Leaves are 0.6 thick with a 0.6 gap (user decision).
 - Keep the 0.5 mm steps on the motherboard supports.
 
