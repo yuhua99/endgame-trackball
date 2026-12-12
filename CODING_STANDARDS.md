@@ -11,6 +11,7 @@ The reviewer applies these rules to every shell, wheel and PCB change. Each rule
 
 ## Scope
 - Top shell: each button hangs only on its flexures; nothing else may hang under or press on the buttons.
+- Top-shell hinges are single leaves, all of one width and one thickness, at least 0.7 thick; each button hangs on at least three that reach the frame from different directions. Aim for the softest press whose leaves do not break over long use triggering the switch; leaf length, position and count are otherwise free.
 - Top-shell hinges anchor on the ball ring or an existing frame wall where possible; do not grow a new post just to anchor a hinge. Bottom-shell parts (wheels, encoder boards) keep clear of the buttons and flexures.
 - No hinge part, leaf or post, reaches below the switch nubs. Walls and posts of the frame that hinges end in are frame, not hinge: the wheel bearing posts reach lower (user decision, hinges 0/1 end in them). Every nub preloads its plunger 0.2 mm.
 - Keep the 0.5 mm steps on the motherboard supports.
