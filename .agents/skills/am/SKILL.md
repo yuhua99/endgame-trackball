@@ -66,8 +66,10 @@ am.snapshot(result, "out/cut.png", view="top", at=(10, -20, 5), size=20)
 - After each change, reload the exported mesh with `am.load`, render it with `am.snapshot` and inspect the PNGs
   yourself. Check the whole part first, then each changed area with `at`/`size` from the sides that show it.
   Trim away anything blocking the view. Measure with probes, never from a picture.
-- When the person should turn a part or point at a spot, serve it with `am.view(parts)`, or files with
-  `uv run --project .agents/skills/am python -m am A.3mf ...`, in the background, and give them the
-  `view:` URL it prints. Look at each spot they pin with `am.snapshot` and the probes before changing anything.
+- For interactive feedback, run `am.view(parts, tab="name")` or
+  `uv run --project .agents/skills/am python -m am --tab name A.3mf ...` in the foreground. Give the person
+  the printed URL. The shared viewer stays up after the command exits. Use distinct tab names for comparisons;
+  reusing a name (including `default`) replaces that model. Switching or replacing tabs resets the view and pins.
+  Inspect pinned spots with `am.snapshot` and probes before changing anything.
 - Check every part you create or change for printing with `am.dfm(part)`; pass a dict only for parts printed together where they stand. Fix each error where it points,
   or report why the request needs it; fix a warning when that leaves the request intact, else report it.
