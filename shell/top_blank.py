@@ -54,6 +54,10 @@ def outline(inset):
     ])
 
 
+def rear_lip_clearance():
+    return along_y(rect(-26, 0, 52, 9.3), -52.25, -46)
+
+
 def outside():
     radius = 1.6
     levels = [(.6, SPLIT), (0, SPLIT+.6)]
@@ -65,8 +69,7 @@ def outside():
         layers.append(np.c_[edge, np.full(len(edge), z)])
     skin = Manifold.hull_points(np.vstack(layers))
     inner = outline(WALL).extrude(CEILING)
-    lip = along_y(rect(-26, 0, 52, 9.3), -52.25, -46)
-    return skin - inner - lip
+    return skin - inner - rear_lip_clearance()
 
 
 def usb_opening():
