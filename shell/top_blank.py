@@ -70,7 +70,7 @@ def outside():
 
 
 def usb_opening():
-    hole = rect(-5.7, 11.5, 11.4, 5.2).offset(1.5, ROUND)
+    hole = rect(-5.7, 12.9, 11.4, 3.8).offset(1.5, ROUND)
     chamfer = Manifold.batch_hull([along_y(hole, FRONT-.4, FRONT-.399),
                                    along_y(hole.offset(.5, ROUND), FRONT+.1, FRONT+.2)])
     return along_y(hole, 44.2, FRONT+1) + chamfer
@@ -131,7 +131,7 @@ def blank():
     shell = reset(outside() - usb_opening() - pair(wheel_opening()))
     front = screw_seat(38.75, 39.8, 3.2)
     rear = screw_seat(16.91, -48.9, 3.5) + box(14.56, 19.26, -52.5, -51.3, SPLIT, 9.3)
-    bearing = cylinder(AX, AY, 4.5, 15.3, CEILING+.5) - cylinder(AX, AY, 2.6, 15, 17.2)
+    bearing = cylinder(AX, AY, 4.1, 15.3, CEILING+.5) - cylinder(AX, AY, 2.6, 15, 17.2)
     ring, bore = ball_ring()
     posts = [cylinder(x, y, 1.25, 16.5, CEILING+.5) for x, y in PLUNGERS]
     return Manifold.batch_boolean([shell, pair(front), pair(rear), pair(bearing),
