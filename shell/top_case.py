@@ -109,6 +109,32 @@ def lower_frame(frame):
     return frame - cutter(xy, cap)
 
 
+def trim_ring(frame):
+    floor, rib = 16.8, 15.2754
+    ring = Manifold.cylinder(floor, 28.6, circular_segments=360).translate([0, -6.9, 0])
+    u = np.linspace(0, 1, 51)
+    curve = np.column_stack([28.6 + 5*u, floor - (floor - rib)*u**2*(3 - 2*u)])
+    profile = np.vstack([[28, 14], [33.6, 14], curve[::-1], [28, floor]])
+    blend = am.CrossSection([profile - [0, floor]]).extrude(4)
+    blend = blend.rotate([90, 0, 0]).translate([0, -5.5, floor])
+    # Snap the end of the sampled blend to the rib after CrossSection rounding.
+    blend = blend.warp(lambda p: (p[0], p[1], rib if abs(p[2] - rib) < 1e-6 else p[2]))
+    return frame - (ring + (blend + blend.mirror([1, 0, 0])))
+
+
+def overtravel_stops(frame):
+    outer = Manifold.cube([3, 2.5, 1.2]).translate([0, -1.25, 16.8])
+    outer = outer.rotate([0, 0, -20]).translate([24.02963, 20.310135, 0])
+    raised = (frame ^ outer).translate([0, 0, .4])
+
+    profile = [(-2.6, 17), (2.6, 17), (2.6, 17.8), (2, 18.4), (-2, 18.4), (-2.6, 17.8)]
+    block = am.CrossSection([profile]).extrude(2.35).translate([0, 0, -1.175]).rotate([90, 0, 0])
+    side = block.rotate([0, 0, 90]).translate([37.8, -8.0483, 0])
+    stem = Manifold.cube([1.9, 2.35, 1.9], True).translate([0, 0, 17.95])
+    center = (block + stem).translate([0, -38.53, 0])
+    return [raised, raised.mirror([1, 0, 0]), side, side.mirror([1, 0, 0]), center]
+
+
 def leaf(frame, base, root, delta):
     length = np.linalg.norm(delta)
     axis = delta / length
@@ -149,9 +175,10 @@ def main():
                     hinges[f"hinge_{len(plan)}"] = shape if sign == 1 else shape.mirror([1, 0, 0])
                     plan.append(dict(btn=name + side, eb=(eb * [sign, 1]).tolist(),
                                      ef=(ef * [sign, 1]).tolist(), free=free))
-    frame = lower_frame(flatten_sides(frame))
+    stops = overtravel_stops(frame)
+    frame = trim_ring(lower_frame(flatten_sides(frame)))
     buttons = [chamfer(b) for b in buttons]
-    case = Manifold.batch_boolean([frame, *buttons, *hinges.values()], am.OpType.Add)
+    case = Manifold.batch_boolean([frame, *buttons, *hinges.values(), *stops], am.OpType.Add)
     assert case.status().name == "NoError" and len(case.decompose()) == 1
     am.export({"top_case_0": case}, SHELL / "top_case.3mf")
     am.export(hinges, SHELL / "flexures/hinges.3mf")

@@ -2,7 +2,7 @@
 
 Open work. Finished items, with the user's decisions, are in `docs/log.md`.
 
-- Before ordering the top shell, resolve the inherited thin-wall and narrow-gap DFM errors and check powder removal around the new leaves. The assembly check models guided travel, not off-centre force or fatigue life.
+- Before ordering the top shell, check the remaining DFM warnings for thin walls, sharp edges and powder removal. Recheck the inherited narrow gaps directly; a clean sample does not rule them out. The assembly check models guided travel, not off-centre force or fatigue life.
 
 
 ## Accepted exceptions

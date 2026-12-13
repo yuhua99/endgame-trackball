@@ -37,13 +37,10 @@ ACCEPTED = {
     ("bottom", "sensor_15"): (0.2437, 0, "sensor-board part over the recess; the stock bottom overlaps it"),
     ("bottom", "sensor_17"): (0.5846, 0, "sensor-board part; stock the same"),
     ("bottom", "sensor_21"): (0.2295, 0, "sensor-board part; stock the same"),
-    ("top", "mb"): (0, 2.5165, "ball-cup rib through the motherboard 3D: 3D is rev10, the board rev7; stock overlaps more"),
-    ("top", "mb_52"): (0, 0.6149, "ball-cup rib on the ENC.R connector: rev10 3D; stock the same"),
     **{("top", f"sw{i}"): (0, 0.34, "nub 0.2 into the plunger: every button preloaded 0.2, user decision")
        for i in (9, 20, 28, 35, 63, 66)},
     **{("top", f"sw{i}"): (0, 0.2275, "side-low nub, narrower than the plunger, 0.2 into it: preload, user decision")
        for i in (65, 70)},
-    ("top", "mb_18"): (0.5875, 0, "stock the same"),
     ("top", "mb_44"): (0.52, 0, "reset-tongue pad 0.3 from the TS-1010 actuator tip; mb_44 is a box deeper than the real switch"),
     ("mb", "sensorL"): (0, 0.0442, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, accepted"),
     ("mb", "sensorR"): (0, 0.0219, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, accepted"),
