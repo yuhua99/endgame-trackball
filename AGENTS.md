@@ -7,7 +7,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
 - `shell/flexures/` — the 24 top-shell hinges as meshes (`hinges.3mf`) and their layout (`plan.json`: axis `eb`→`ef`, moves, `free` span from `eb`), read by the pressed-hinge check. Moving a hinge in the top shell updates its mesh, `eb`/`ef` and `free` here.
 - `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
-- `CODING_STANDARDS.md` — design rules from the user's decisions. Tell every reviewer of a geometry or PCB change to read it and apply it.
+- `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry or a PCB.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
 
 ## Scope
@@ -24,7 +24,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 
 ## Records
 Docs hold what the meshes and code cannot show: rules, the user's decisions and their reasons, specs of the parts we buy or reuse. Each fact has one home.
-- Geometry of our parts (positions, sizes, clearances, how a feature looks) lives in the meshes, the KiCad files and `tools/assembly.py`; a doc names the feature or the constant (`ENCODERS`) and leaves the numbers there.
+- Geometry of our parts (positions, sizes, clearances, how a feature looks) lives in the model scripts, base meshes, KiCad files and `tools/assembly.py`; a doc names the feature or the constant (`ENCODERS`) and leaves the numbers there.
 - Measurements of a change go in its commit message.
 - `docs/log.md`: one line per finished item: what changed, the user's decision and its reason, the commit.
 - Docs cite files in this repo only when git tracks them (`tmp/` is git-ignored), and files outside it by their repo or path; a commit that removes or renames a file updates every doc that names it.
@@ -32,10 +32,12 @@ Docs hold what the meshes and code cannot show: rules, the user's decisions and 
 
 ## Workflow
 - Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`).
-- Parts are meshes: `shell/*.3mf` and `btu/*.3mf` are the sources; a script loads one with `am.load`, changes it and writes it back. `ref/` keeps its STEPs; the `.3mf` beside each is what am reads, converted from the STEP except where `spec.md` says the `.3mf` is ahead.
+- Python model scripts are the design source for new and changed features. When first scripting an existing part, preserve its current `.3mf` as a fixed base. Commit the script and its generated `.3mf` together, keeping the output at the path the assembly loads.
+- `ref/` keeps its STEPs; the `.3mf` beside each is what am reads, converted from the STEP except where `spec.md` says the `.3mf` is ahead.
 - Measure fits on the assembly from `tools/assembly.py` (`load()` gives every part in place; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
 - Show the user where something is with a figure (`figures` skill); coordinates stay in scripts and commit messages.
-- After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0; tell the reviewer to run it too. A clash the user accepts goes into its `ACCEPTED` with its limits and the reason it is accepted.
+- After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0. A clash the user accepts goes into its `ACCEPTED` with its limits and the reason it is accepted.
+- Self-check changes. This repo requires no separate reviewer.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Model scripts: time one pass before looping booleans or probes; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
 - Fix faulty geometry at the modelling step that made it; a part is done when every label loads `NoError` with the intended body count.

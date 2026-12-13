@@ -9,9 +9,13 @@ A model is a plain Python script that `import am`, builds closed triangle meshes
 checks them and exports them. Run it from the repo root with `uv run --project .agents/skills/am model.py`.
 Every part is a mesh: inputs are `.3mf`, `.glb` or `.stl`, outputs the same.
 
-## Inputs
+## Build and iterate
 
-- A STEP is converted once and the mesh becomes the part's source:
+- Rebuild from primitives or a fixed base on every run. For an existing mesh, use a tracked copy at a separate
+  path or `git show <pinned-commit>:<path>`. Using `HEAD` or the script's previous output as the base stacks edits.
+- To revise a feature, edit the Python that builds it and rerun the script. If a boolean leaves slivers, fix that
+  operation instead of adding cleanup cuts to the result.
+- Convert a STEP once to a base mesh:
   `uv run --project .agents/skills/am --with cadquery-ocp-novtk .agents/skills/am/scripts/step2mesh.py IN.step OUT.3mf`
   (one label per solid, `<stem>_<index>`).
 
@@ -40,9 +44,6 @@ documents each. For lines and arcs, fillets, chamfers, freeform surfaces, sweeps
   kinks at band limits, cut the part into layers at the limits (`split_by_plane`), warp every layer with the same
   continuous displacement and union them. Each limit is a section: keep it 0.01 off a flat face (-0.79 beside a
   flat at -0.8).
-- A script that writes back to a repo file reads the before state from a fixed copy or
-  `git show <commit before the change>:<path>`, not from the path it overwrites (nor `HEAD` once the change is
-  committed): a rerun would stack its change on its own output.
 
 ## Example
 
@@ -54,15 +55,17 @@ shell = am.load("shell.3mf")["shell_0"]
 cut = CrossSection.square([12, 3], center=True).extrude(20).translate([10, -20, -5])
 part = shell - cut
 assert part.status().name == "NoError" and len(part.decompose()) == 1
-am.snapshot({"shell": part, "cut": cut}, "out/cut.png", view="top", at=(10, -20, 5), size=20)
 am.export({"shell": part}, "out/shell.3mf")
+result = am.load("out/shell.3mf")
+am.snapshot(result, "out/shell.png", view="top")
+am.snapshot(result, "out/cut.png", view="top", at=(10, -20, 5), size=20)
 ```
 
 ## Look and check
 
-- Look at every change with `am.snapshot` and read the PNG: the whole part first, then each changed area with
-  `at`/`size`, from the sides that show it; trim away what stands between the area and the eye. A number comes
-  from the probes, never from a picture.
+- After each change, reload the exported mesh with `am.load`, render it with `am.snapshot` and inspect the PNGs
+  yourself. Check the whole part first, then each changed area with `at`/`size` from the sides that show it.
+  Trim away anything blocking the view. Measure with probes, never from a picture.
 - When the person should turn a part or point at a spot, serve it with `am.view(parts)`, or files with
   `uv run --project .agents/skills/am python -m am A.3mf ...`, in the background, and give them the
   `view:` URL it prints. Look at each spot they pin with `am.snapshot` and the probes before changing anything.
