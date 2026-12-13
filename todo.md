@@ -2,7 +2,7 @@
 
 Open work. Finished items, with the user's decisions, are in `docs/log.md`.
 
-- Top-shell buttons on single leaves (rule in `CODING_STANDARDS.md`): the double-leaf hinges and their structures are removed from `shell/top_case.3mf`, so the buttons are loose and `tools/check_assembly.py` reports the top case as 9 bodies until the leaves are built (user accepted committing this step with that report); `shell/flexures/` still holds the removed hinges. Next: build the leaves and the button-end posts, replace `shell/flexures/`, adapt the check's double-leaf assumptions.
+- Before ordering the top shell, resolve the inherited thin-wall and narrow-gap DFM errors and check powder removal around the new leaves. The assembly check models guided travel, not off-centre force or fatigue life.
 
 
 ## Accepted exceptions
