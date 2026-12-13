@@ -40,3 +40,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Bottom shell rear corners: the short hairlines at z 5.15 beside the wheel openings removed, same seam as the front corners (user: fix them too) (`e279135`).
 - Bottom shell floor: three stray lines removed (slivers and needles left by old cuts), the user pinned them in am view (`c2f8a01`).
 - Bottom shell floor: the stray line at (10.5, -38.16), a leftover row of points across a wall at the floor level, removed (user: fix it too) (`07149dd`).
+- Sensor-board recesses: each side's channel, chip pits, 0.3 drop and wedge fill replaced by one flat pocket (vertical walls, R1, stock tail filled; the board's low-corner seat made one plane running into it). User: the old recess looked complex and asked for a simpler structure with the same clearance; chose one depth, vertical walls, the tail filled, both sides. `a0b886a`
