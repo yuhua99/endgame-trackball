@@ -50,3 +50,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Top shell: user chose a flat ring underside with smooth rib transitions to remove the thin skirt and clear the motherboard, and matched stop travel rather than stop height because the key undersides differ (`77f4204`).
 - Top shell: user chose a separate, flat stock-height blank without button structures to start a new layout while retaining the working top (`956a5c8`).
 - Top blank: user chose a parametric rebuild with simple walls, retained assembly interfaces and eight round plungers for the new button layout; omit the rear center post because it supports neither the board nor the bottom shell (`1020e10`).
+- Top blank: user centered the USB opening vertically on the board connector to remove excess space below it and thinned both bearing walls without changing shaft fit (`2fb054a`).
