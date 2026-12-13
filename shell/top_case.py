@@ -1,10 +1,14 @@
-"""Generate the top case and the individual hinges used by check_assembly.py."""
+"""Regenerate the shell and hinges: uv run --project .agents/skills/am --with shapely shell/top_case.py"""
 import json
 from pathlib import Path
 
 import am
 import numpy as np
+import shapely as sh
 from am import Manifold
+from am.mesh import triangles
+from manifold3d import Mesh64
+from scipy.spatial import Delaunay, cKDTree
 
 SHELL = Path(__file__).parent
 Z, WIDTH, THICKNESS, RADIUS = 16.95, 1.0, 0.7, 1.0
@@ -13,7 +17,7 @@ Z, WIDTH, THICKNESS, RADIUS = 16.95, 1.0, 0.7, 1.0
 PAIRS = {
     "top": [
         ((0.135, 1), ((4.4, 19.45), 17.75), ((13.5, 45.4), -21.75)),
-        ((0.18, 1), ((16.9, 12.5), 19.75), ((25.5, 45.4), -21.54)),
+        ((0.18, 1), ((17.1025, 13.625), 18.625), ((25.5, 45.4), -21.54)),
     ],
     "side_up": [
         ((6, 17), ((31.7, -8), 0.9), ((42.6, 15.15), -1.1)),
@@ -28,6 +32,81 @@ PAIRS = {
         ((1, -3.4), ((16.3, -28.25), 4.35), ((25.05, -49), -4.25)),
     ],
 }
+
+
+def flatten_sides(frame):
+    mesh = frame.to_mesh64()
+    vertices = mesh.vert_properties[:, :3].copy()
+    faces = mesh.tri_verts.copy()
+    for i in np.flatnonzero(abs(vertices[:, 0]) > 45.15001):
+        target = vertices[i].copy()
+        target[0] = np.sign(target[0]) * 45.15
+        j = np.argmin(np.linalg.norm(vertices - target, axis=1))
+        assert np.linalg.norm(vertices[j] - target) < 1e-5
+        faces[faces == i] = j
+    faces = faces[(faces != np.roll(faces, 1, axis=1)).all(1)]
+    return Manifold(Mesh64(vertices, faces))
+
+
+def cutter(xy, z):
+    """Solid above a sampled cutting surface, closed along its convex hull."""
+    mesh = Delaunay(xy)
+    tri = mesh.simplices
+    n = len(xy)
+    a, b = mesh.convex_hull.T
+    dx, dy = (xy[b] - xy[a]).T
+    cx, cy = (xy.mean(0) - xy[a]).T
+    reverse = dx * cy < dy * cx
+    a, b = np.where(reverse, b, a), np.where(reverse, a, b)
+    faces = np.vstack([tri[:, ::-1], tri + n, np.c_[a, b, b+n], np.c_[a, b+n, a+n]])
+    vertices = np.vstack([np.c_[xy, z], np.c_[xy, np.full(n, 35.)]])
+    solid = Manifold(Mesh64(vertices, faces.astype(np.uint64)))
+    assert solid.status().name == "NoError"
+    return solid
+
+
+def chamfer(button):
+    rim = max(map(sh.Polygon, button.project().to_polygons()), key=lambda p: p.area).simplify(.003)
+    offsets = (-.06, .025, .25, .5, .6, .95)
+    rings = [sh.get_coordinates(rim.buffer(-r).exterior.segmentize(.17)) for r in offsets]
+    xy = np.unique(np.round(np.vstack(rings), 5), axis=0)
+    points = sh.points(xy)
+    distance = sh.distance(points, rim.exterior) * np.where(sh.contains(rim, points), 1, -1)
+    inside = distance > 0
+    inner = xy[inside]
+    z = np.empty(len(xy))
+    z[inside] = [am.line(button, x=x, y=y)[-1][1] for x, y in inner]
+    z[~inside] = z[inside][cKDTree(inner).query(xy[~inside])[1]]
+    cap = z + distance - .5
+    cap[distance > .8] = 30
+    return button - cutter(xy, cap)
+
+
+def lower_frame(frame):
+    top = frame.bounding_box()[5] - 2
+    grid = np.arange(-49, 50, .26)
+    xy = np.stack(np.meshgrid(grid, grid), axis=-1).reshape(-1, 2)
+    radius = np.linalg.norm(xy - [0, -7.5], axis=1)
+    cap = top - .004 * np.maximum(0, radius - 30)**2
+    cap += .04 * np.maximum(0, radius - 39)**2
+    cap[radius > 46] = 30
+
+    # Blend into the ribs using a local estimate of the original upper surface.
+    vertices, tri, normals, _ = triangles(frame)
+    upper = (normals[:, 2] > .78) & (vertices[tri, 2].max(1) > 19.7)
+    centers = vertices[tri[upper]].mean(1)
+    slopes = -normals[upper, :2] / normals[upper, 2:]
+    blend = (radius > 29) & (radius < 46)
+    points = xy[blend]
+    distances, idx = cKDTree(centers[:, :2]).query(points, 12)
+    z = centers[idx, 2] + ((points[:, None] - centers[idx, :2]) * slopes[idx]).sum(2)
+    weights = 1 / (.15 + distances**2)**2
+    diff = (z * weights).sum(1) / weights.sum(1) - cap[blend]
+    width = .52
+    u = np.clip((-diff - width) / .6, 0, 1)
+    cap[blend] -= np.where(diff >= -width, np.maximum(0, width - diff)**2 / (4 * width),
+                           -diff * (1 - u*u*(3 - 2*u)))
+    return frame - cutter(xy, cap)
 
 
 def leaf(frame, base, root, delta):
@@ -59,7 +138,7 @@ def leaf(frame, base, root, delta):
 
 def main():
     base = am.load(SHELL / "top_case_base.3mf")["top_case_0"]
-    frame = max(base.decompose(), key=lambda m: m.volume())
+    frame, *buttons = sorted(base.decompose(), key=lambda m: -m.volume())
     hinges, plan = {}, []
     for name, pairs in PAIRS.items():
         for direction, first, second in pairs:
@@ -70,7 +149,9 @@ def main():
                     hinges[f"hinge_{len(plan)}"] = shape if sign == 1 else shape.mirror([1, 0, 0])
                     plan.append(dict(btn=name + side, eb=(eb * [sign, 1]).tolist(),
                                      ef=(ef * [sign, 1]).tolist(), free=free))
-    case = Manifold.batch_boolean([base, *hinges.values()], am.OpType.Add)
+    frame = lower_frame(flatten_sides(frame))
+    buttons = [chamfer(b) for b in buttons]
+    case = Manifold.batch_boolean([frame, *buttons, *hinges.values()], am.OpType.Add)
     assert case.status().name == "NoError" and len(case.decompose()) == 1
     am.export({"top_case_0": case}, SHELL / "top_case.3mf")
     am.export(hinges, SHELL / "flexures/hinges.3mf")
