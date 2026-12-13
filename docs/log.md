@@ -48,3 +48,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Battery pocket front corners restored to the stock wall and post feet (user: back to the previous way); the rear floor bump fix kept. `b38296b`
 - Top shell: user chose a lower, flatter inner frame to thicken the ball rim without moving the keys, with chamfers on their exposed edges; kept the outer frame profile, removed four side-wall marks and tucked projecting leaf roots inside the ring (`a784497`).
 - Top shell: user chose a flat ring underside with smooth rib transitions to remove the thin skirt and clear the motherboard, and matched stop travel rather than stop height because the key undersides differ (`77f4204`).
+- Top shell: user chose a separate, flat stock-height blank without button structures to start a new layout while retaining the working top (`956a5c8`).
