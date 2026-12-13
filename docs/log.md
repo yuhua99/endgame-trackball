@@ -39,3 +39,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Top shell: double-leaf hinges and their structures removed ahead of single 0.8 mm leaves, viewer-pinned scars cleared, left top and side_up buttons made the mirrors of the right ones, the two side over-travel stops reshaped like the centre stop (user: remove cleanly and rebuild rather than patch; "1 2 should look like 3"; commit this step before the leaves although the check reports the loose buttons) (`46c8978`).
 - Bottom shell rear corners: the short hairlines at z 5.15 beside the wheel openings removed, same seam as the front corners (user: fix them too) (`e279135`).
 - Bottom shell floor: three stray lines removed (slivers and needles left by old cuts), the user pinned them in am view (`c2f8a01`).
+- Bottom shell floor: the stray line at (10.5, -38.16), a leftover row of points across a wall at the floor level, removed (user: fix it too) (`07149dd`).
