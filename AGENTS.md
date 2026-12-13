@@ -5,7 +5,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 ## Layout
 - `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images, photos of an assembled stock bottom. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
-- `shell/top_case.py` builds `shell/top_case.3mf` from `shell/top_case_base.3mf`. Edit `PAIRS` there and regenerate the shell and `shell/flexures/` together. The pressed-hinge check reads `hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them).
+- `shell/top_case.py` builds `shell/top_case.3mf` from `shell/top_case_base.3mf`. Edit `PAIRS` there for leaf layouts. Regenerate the shell and `shell/flexures/` together with `uv run --project .agents/skills/am --with shapely shell/top_case.py`. The pressed-hinge check reads `hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them).
 - `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry or a PCB.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
