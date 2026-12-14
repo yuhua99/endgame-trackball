@@ -14,7 +14,8 @@ if __name__ == "__main__":
     new = am.load("shell/bottom_clean.3mf")["bottom_clean"]
     rows = []
     for view, label, size in [("top", "內面・USB-C 朝上", 116),
-                              ("bottom", "外底", 116), ("iso", "後側斜視", 135)]:
+                              ("bottom", "外底", 116), ("iso", "後側斜視", 135),
+                              ((0, -1, .17), "後側輪窗", 100)]:
         paths = []
         for name, part in [("current", old), ("clean", new)]:
             path = out / f"bottom_{name}_{view}.png"
