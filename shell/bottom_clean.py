@@ -1,4 +1,4 @@
-"""Parametric bottom shell. Run with uv run --project .agents/skills/am shell/bottom_clean.py."""
+"""Build the bottom shell with uv run --project .agents/skills/am shell/bottom_clean.py."""
 from pathlib import Path
 
 import am
@@ -9,89 +9,88 @@ from top_blank import AX, AY, HALF, REAR_R, SPLIT, WALL, cylinder, outline, pair
 
 FLOOR = -.2
 BASE = FLOOR - 2.2
-EDGE_R = 1.2
-BEVEL = .6
+BOTTOM_ROUND = 1.2
+SPLIT_BEVEL = .6
+FIT = .205
+LIP = .8
+LIP_HEIGHT = 1.5
+WALL_THICKNESS = WALL + FIT + LIP
+
 FRONT_SCREW = (38.75, 39.8)
 REAR_SCREW = (16.91, -48.9)
-POST_R = 3.5
-LIP = .8
-FIT = .205
-SIDE_WALL = WALL + FIT + LIP
+FRONT_SEAT_R = 3.2
+REAR_POST_R = 3.5
 WINDOW_Z = 2.9
+WINDOW_RUN = 5.9552
+WINDOW_ROUND = 1.5
+WINDOW_BEVEL = .4
 WHEEL_CLEAR = 13.7
 
 
-def screw_hole(x, y):
-    shoulder = SPLIT-2
-    return (cylinder(x, y, 2.2, BASE-.01, shoulder)
-            + cylinder(x, y, 1.15, shoulder, SPLIT+.01))
-
-
-def front_joint():
-    x, y = FRONT_SCREW
-    keep = outline(WALL+FIT)
-    for side in (-1, 1):
-        keep -= Section.circle(3.4).translate([side*x, y])
-    keep = keep.offset(-1.5).offset(1.5)
-    inside = keep.offset(-LIP)
-    span = rect(-HALF, AY+9.85, 2*HALF, 100)
-    tongue = (keep - inside) ^ span
-    return inside, tongue
-
-
-def rear_joint():
-    x, y = REAR_SCREW
-    radius = POST_R+FIT+LIP/2
-
-    def arc(start, end):
-        angles = np.radians(np.linspace(start, end, int(end-start)+1))
-        points = np.column_stack([np.cos(angles), np.sin(angles)])
-        outside = (radius+LIP/2)*points
-        band = np.vstack([outside, (radius-LIP/2)*points[::-1]])
-        curve = Section([band])
-        for point in (points[0], points[-1]):
-            curve += Section.circle(LIP/2).translate(radius*point)
-        return curve.translate([x, y])
-
-    inner = arc(78, 214)
-    outer = arc(-42, -19)
-    base = Section.batch_hull([Section.circle(POST_R).translate([x, y]), inner, outer])
-    tongue = inner + outer + rect(0, y-2.25-LIP/2, x-3.4, LIP)
-    tongue += rect(x+3.05, y-2.74-LIP/2, 2.3, LIP)
-    tongue += Section.circle(LIP/2).translate([x+5.35, y-2.74])
-    return base + base.mirror([1, 0]), tongue + tongue.mirror([1, 0])
-
-
-def wheel_window():
-    end, radius, bevel = 5.9552, 1.5, .4
-    profile = rect(-1, WINDOW_Z+radius, end+1-radius, SPLIT-WINDOW_Z).offset(radius)
-    layers = [profile.extrude(.001).translate([0, 0, bevel-.001]),
-              profile.offset(bevel+.1).extrude(.001).translate([0, 0, -.101])]
-    side = profile.extrude(SIDE_WALL+1) + Manifold.batch_hull(layers)
-    side = side.rotate([90, 0, 90]).mirror([1, 0, 0]).translate([REAR_R, 0, 0])
-    corner = Section([[(0, WINDOW_Z), (REAR_R-bevel, WINDOW_Z),
-                       (REAR_R+1, WINDOW_Z-bevel-1), (REAR_R+1, SPLIT+1),
-                       (0, SPLIT+1)]]).revolve(circular_segments=360, revolve_degrees=90).rotate([0, 0, -90])
-    clearance = cylinder(0, 0, WHEEL_CLEAR, WINDOW_Z, SPLIT+1)
-    return (corner + side + side.mirror([1, 1, 0]) + clearance).translate([AX, AY, 0])
-
-
-def shell():
-    levels = [(EDGE_R*(1-np.sin(a)), BASE+EDGE_R*(1-np.cos(a)))
+def skin():
+    levels = [(BOTTOM_ROUND*(1-np.sin(a)), BASE+BOTTOM_ROUND*(1-np.cos(a)))
               for a in np.linspace(0, np.pi/2, 25)]
-    levels.extend([(0, SPLIT-BEVEL), (BEVEL, SPLIT)])
+    levels.extend([(0, SPLIT-SPLIT_BEVEL), (SPLIT_BEVEL, SPLIT)])
     rings = []
     for inset, z in levels:
         edge = outline(inset).to_polygons()[0]
         rings.append(np.c_[edge, np.full(len(edge), z)])
-    outside = Manifold.hull_points(np.vstack(rings))
-    inside, front_lip = front_joint()
-    rear_posts, rear_lip = rear_joint()
-    cavity_profile = (inside - rear_posts).offset(-.8).offset(.8)
-    cavity = cavity_profile.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
-    tongue = (front_lip + rear_lip).extrude(1.5).translate([0, 0, SPLIT])
-    holes = pair(screw_hole(*FRONT_SCREW) + screw_hole(*REAR_SCREW))
-    return outside - cavity + tongue - holes - pair(wheel_window())
+    return Manifold.hull_points(np.vstack(rings))
+
+
+def seats(center, radius):
+    x, y = center
+    circle = Section.circle(radius, 180)
+    return circle.translate([x, y]) + circle.translate([-x, y])
+
+
+def wall_profiles():
+    rim = outline(WALL+FIT) - seats(FRONT_SCREW, FRONT_SEAT_R+FIT)
+    rim = rim.offset(-1.5).offset(1.5)
+    inside = rim.offset(-LIP)
+    cavity = inside - seats(REAR_SCREW, REAR_POST_R)
+    cavity = cavity.offset(-.8).offset(.8)
+
+    front = rect(-HALF, AY+9.85, 2*HALF, 2*HALF)
+    rear = AY-REAR_R
+    half_run = REAR_SCREW[0]-REAR_POST_R
+    back = rect(-half_run, rear, 2*half_run, WALL_THICKNESS+1)
+    lip = (rim - inside) ^ (front + back)
+    end_round = LIP/2-.01
+    return cavity, lip.offset(-end_round).offset(end_round)
+
+
+def screw_holes():
+    shoulder = SPLIT-2
+    counterbores = seats(FRONT_SCREW, 2.2) + seats(REAR_SCREW, 2.2)
+    through = seats(FRONT_SCREW, 1.15) + seats(REAR_SCREW, 1.15)
+    return (counterbores.extrude(shoulder-BASE+.01).translate([0, 0, BASE-.01])
+            + through.extrude(SPLIT-shoulder+.01).translate([0, 0, shoulder]))
+
+
+def wheel_window():
+    r, c = WINDOW_ROUND, WINDOW_BEVEL
+    profile = rect(-r, WINDOW_Z+r, WINDOW_RUN, SPLIT-WINDOW_Z).offset(r)
+    layers = []
+    for depth in (-.1, c):
+        edge = profile.offset(c-depth).to_polygons()[0]
+        layers.append(np.c_[np.full(len(edge), REAR_R-depth), edge])
+    chamfer = Manifold.hull_points(np.vstack(layers))
+    side = profile.extrude(WALL_THICKNESS+1).rotate([90, 0, 90])
+    side = side.translate([REAR_R-WALL_THICKNESS-1, 0, 0]) + chamfer
+    corner = Section([[(0, WINDOW_Z), (REAR_R-c, WINDOW_Z),
+                       (REAR_R+1, WINDOW_Z-c-1), (REAR_R+1, SPLIT+1),
+                       (0, SPLIT+1)]]).revolve(circular_segments=360, revolve_degrees=90)
+    slot = side + side.mirror([1, 1, 0]) + corner.rotate([0, 0, -90])
+    clearance = cylinder(0, 0, WHEEL_CLEAR, WINDOW_Z, SPLIT+1)
+    return (slot + clearance).translate([AX, AY, 0])
+
+
+def shell():
+    cavity, lip = wall_profiles()
+    inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
+    tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
+    return (skin() - inside + tongue) - screw_holes() - pair(wheel_window())
 
 
 if __name__ == "__main__":
