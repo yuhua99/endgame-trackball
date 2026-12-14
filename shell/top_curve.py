@@ -1,4 +1,5 @@
-"""New C frame and eight loose keys. Run with uv run --project .agents/skills/am --with shapely shell/top_curve.py."""
+"""New C shell with integral flexures. Run with uv run --project .agents/skills/am --with shapely shell/top_curve.py."""
+import json
 from pathlib import Path
 
 import am
@@ -13,7 +14,10 @@ from top_blank import (
     cylinder, outline, pair, plungers, rear_lip_clearance, rect, reset, screw_seats,
     usb_opening, wheel_opening,
 )
-from assembly import CURVE_SHAFT_R
+from assembly import CURVE_SHAFT_R, merge
+from curve_hinges import BASE, THICK, hinges
+
+BORE_R = CURVE_SHAFT_R + .1
 
 BALL_Y = -6.9
 CROWN = TOP + 1.5
@@ -130,8 +134,7 @@ def roof():
 
 
 def bearings():
-    bore = CURVE_SHAFT_R + .1
-    radius = bore + 1.2
+    radius = BORE_R + 1.2
     hub = Section.circle(radius, 180)
     width, fillet = 2.6, 1.8
     inner_r = REAR_R - WALL
@@ -146,33 +149,74 @@ def bearings():
     stock = ribs.offset(2*fillet, JoinType.Round) ^ corner.offset(.55, JoinType.Round)
     web = stock - openings
     support = web.extrude(2.4).translate([0, 0, 12.05])
-    seat = cylinder(0, 0, radius, 11.4, 16.55) + support - cylinder(0, 0, bore, 11, 17)
+    seat = cylinder(0, 0, radius, 11.4, BASE+THICK) + support - cylinder(0, 0, BORE_R, 11, 18)
     return pair(seat.translate([AX, AY, 0]))
+
+
+def cavity():
+    x, y = np.meshgrid(np.linspace(-46, 46, 185), np.linspace(-55, 50, 211))
+    a = np.abs(x)
+    z = 16.6 + .21*smoothstep((y-10)/6)*smoothstep((40-y)/4)*smoothstep((38-a)/7)
+    z += 1.88*smoothstep((y-28)/13)*smoothstep((12-a)/5)
+    z -= 1.42*smoothstep((-y-44)/9)
+
+    vertices = np.c_[x.ravel(), y.ravel(), z.ravel()]
+    count, stride = len(vertices), x.shape[1]
+    grid = np.arange(count).reshape(x.shape)
+    edge = np.r_[grid[0, :-1], grid[:-1, -1], grid[-1, :0:-1], grid[:0:-1, 0]]
+    nxt = np.roll(edge, -1)
+    k = grid[:-1, :-1].ravel()
+    ceiling = np.vstack([np.c_[k, k+1, k+1+stride], np.c_[k, k+1+stride, k+stride]])
+    faces = np.vstack([ceiling, np.c_[edge, edge+count, nxt+count],
+                       np.c_[edge, nxt+count, nxt], ceiling[:, ::-1]+count])
+    mesh = Manifold(Mesh64(np.vstack([vertices, vertices*[1, 1, 0]]), faces.astype(np.uint64)))
+    return mesh.simplify(.0005) ^ outline(WALL).extrude(23)
+
+
+def ring_relief():
+    def blend(v):
+        x, y, z = v.T
+        angle = np.degrees(np.arctan2(-y, abs(x)))
+        t = smoothstep((angle-3.5)/5)*smoothstep((39-angle)/6)
+        return np.c_[x, y, z-5*(1-t)]
+
+    taper = Section([[(27.55, 15), (29.65, 15), (29.65, 19.6), (27.55, 17.57)]]).revolve(720)
+    return taper.warp_batch(blend).translate([0, BALL_Y, 0])
+
+
+def underside(v):
+    def soft(t):
+        return (t + np.hypot(t, .12))*.5
+
+    x, y, z = v.T
+    lift = soft(18.2-z) - soft(17.2-z)
+    mask = np.maximum(smoothstep((-y-39)/4), smoothstep((abs(x)-33)/5)*smoothstep((37-y)/6))
+    mask = np.maximum(mask, smoothstep((5.6-np.hypot(abs(x)-AX, y-AY))/2))
+    return np.c_[x, y, z+lift*mask]
 
 
 def components():
     top = roof()
-    inner = top.translate([0, 0, -THICKNESS])
+    inner = top.translate([0, 0, -THICKNESS]).warp_batch(underside)
     bore = Section([[(0, 12), (25.2, 12), (26.065, 16.8), (26.91, TOP),
                      (27.3, 22.3), (0, 22.3)]]).revolve(480).translate([0, BALL_Y, 0])
-    upper = top - (inner ^ outline(WALL).extrude(24))
-    upper -= rear_lip_clearance()
-    frame = reset(upper - usb_opening() - pair(wheel_opening())) - bore
     pads = keys()
     openings = pads.offset(GAP, JoinType.Round).extrude(12).translate([0, 0, 13])
-    buttons = (top - inner - bore) ^ pads.extrude(12).translate([0, 0, 13])
-    return {"Frame": frame - openings, "Keys": buttons, "Bearing": bearings(),
-            "Pins": plungers(CROWN-THICKNESS+.5), "M2": screw_seats(13, 13)}
-
-
-def model():
-    parts = components()
-    return {"Frame": parts["Frame"] + parts["Bearing"] + parts["M2"],
-            "Keys": parts["Keys"] + parts["Pins"]}
+    buttons = ((top - inner) ^ pads.extrude(12).translate([0, 0, 13])) + plungers(TOP)
+    skin = reset(top - cavity() - rear_lip_clearance() - usb_opening() - pair(wheel_opening()))
+    skin = skin - bore - (openings + ring_relief())
+    frame = skin - pair(cylinder(AX, AY, BORE_R, 15, 17.95)) + bearings() + screw_seats(13, 13)
+    return {"Frame": frame, "Keys": buttons}
 
 
 if __name__ == "__main__":
-    parts = model()
+    parts = components()
     for label, count in (("Frame", 1), ("Keys", 8)):
         assert parts[label].status().name == "NoError" and len(parts[label].decompose()) == count
-    am.export(parts, Path(__file__).with_suffix(".3mf"))
+    leaves, plan = hinges(parts["Frame"], parts["Keys"])
+    shell = merge([*parts.values(), *leaves.values()])
+    assert shell.status().name == "NoError" and len(shell.decompose()) == 1
+    output = Path(__file__).with_name("curve_flexures")
+    am.export(leaves, output / "hinges.3mf")
+    (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+    am.export({"top_curve_0": shell}, Path(__file__).with_suffix(".3mf"))

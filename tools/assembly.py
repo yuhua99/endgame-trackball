@@ -15,7 +15,13 @@ def merge(ms):
     return Manifold.batch_boolean(list(ms), am.OpType.Add)
 
 
-def load():
+def shell_sources(curve):
+    top = "top_curve" if curve else "top_case"
+    wheel = "wheel_curve" if curve else "wheel"
+    return "shell/bottom_case.3mf", f"shell/{top}.3mf", f"wheel/{wheel}.3mf"
+
+
+def load(*, curve=False):
     """{unit: {name: Manifold}}; a unit is parts fixed to each other (a board and what is soldered on it).
 
     Names: bottom, top; mb (board), sw<label> (the 8 D2LS switches), mb_<label> (other motherboard parts);
@@ -23,9 +29,10 @@ def load():
     (FPC connector) of the stock encoder board with an R or L suffix, flat on the floor at z -0.2; wheelR/wheelL
     (scroll wheel) on each axis, turned with the board so its hex lies in the EC05E hex hole.
     """
+    bottom_path, top_path, wheel_path = shell_sources(curve)
     units = {
-        "bottom": {"bottom": am.load("shell/bottom_case.3mf")["bottom_case_0"]},
-        "top": {"top": am.load("shell/top_case.3mf")["top_case_0"]},
+        "bottom": {"bottom": am.load(bottom_path)["bottom_case_0"]},
+        "top": {"top": am.load(top_path)["top_curve_0" if curve else "top_case_0"]},
         "mb": {},
         "sensor": {},
     }
@@ -37,7 +44,7 @@ def load():
         i = k.rsplit("_", 1)[1]
         units["sensor"][names.get(i, f"sensor_{i}")] = m
     board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoders_upgrade_3d.3mf").values()))
-    wheel = am.load("wheel/wheel.3mf")["wheel_0"]
+    wheel = am.load(wheel_path)["wheel_0"]
     for side, ((x, y), turn) in ENCODERS.items():
         units[f"enc{side}"] = {f"{n}{side}": m.rotate([0, 0, turn]).translate([x, y, -0.2]) for n, m in board.items()}
         units[f"wheel{side}"] = {f"wheel{side}": wheel.rotate([0, 0, turn]).translate([x, y, 0])}

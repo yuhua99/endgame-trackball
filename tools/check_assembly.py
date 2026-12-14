@@ -2,22 +2,24 @@
 
 Reports every pair of parts from different units closer than GAP mm that ACCEPTED does not cover, and every
 label of a source mesh that does not read back as one body (am.load raises on one that is not NoError), every top-shell hinge
-(shell/flexures/) closer than 0.5 to a part below it, or 0.3 with its button pressed by TRAVEL, and every hinge reaching
-below the lowest switch nub. Exit status 1 when it reports anything.
+closer than 0.5 to a part below it, or 0.3 with its button pressed by TRAVEL, and every hinge reaching
+below the lowest switch nub. Check all eight nubs for 0.2 preload. Exit status 1 on any finding.
+--curve uses shell/curve_flexures/ instead of shell/flexures/, checks both wheels lifted 0.2 and measures
+wheel clearance to the moving leaves; the fixed roots are checked as part of the top shell.
 
-    uv run --project .agents/skills/am tools/check_assembly.py
+    uv run --project .agents/skills/am tools/check_assembly.py [--curve]
 """
+import argparse
 import itertools
 import json
 import sys
 
 import am
 import numpy as np
-from assembly import SWITCHES, load, merge
+from assembly import SWITCHES, load, merge, shell_sources
 
 GAP = 0.6
 TOL = 0.01
-SOURCES = ("shell/bottom_case.3mf", "shell/top_case.3mf", "shell/flexures/hinges.3mf", "wheel/wheel.3mf")
 TRAVEL = 0.3  # button travel until the nub, preloaded 0.2 on the plunger, sits on the switch body
 
 # (part, part): (gap at least mm, overlap at most mm3, why); {s} stands for both sides, R and L.
@@ -76,35 +78,72 @@ def nub_tip(top, switch):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--curve", action="store_true", help="use the new C shell, flexures and wheels")
+    curve = parser.parse_args().curve
+    folder = "shell/curve_flexures" if curve else "shell/flexures"
+    units = load(curve=curve)
+    hinges = am.load(f"{folder}/hinges.3mf")
     bad = 0
-    for path in SOURCES:
-        for label, m in am.load(path).items():
+    for parts in (hinges, *(am.load(path) for path in shell_sources(curve))):
+        for label, m in parts.items():
             if len(m.decompose()) != 1:
                 print(f"read-back {label}: {len(m.decompose())} bodies")
                 bad += 1
-    units = load()
+    limits = ACCEPTED.copy()
+    if curve:
+        for s in SWITCHES:
+            limits["top", f"sw{s}"] = (0, .34, "full plunger face preloaded 0.2 by the round C nub")
     seen = set()
     for a, b, gap, overlap in pairs(units):
-        key = (a, b) if (a, b) in ACCEPTED else (b, a)
+        key = (a, b) if (a, b) in limits else (b, a)
         seen.add(key)
-        ok = ACCEPTED.get(key)
+        ok = limits.get(key)
         if not ok or gap < ok[0] - TOL or overlap > ok[1] + TOL:
             print(f"{a} - {b}: gap {gap:.3f}, overlap {overlap:.4f} mm3" + (f" (accepted {ok[0]} / {ok[1]})" if ok else ""))
             bad += 1
-    for a, b in ACCEPTED.keys() - seen:
+    for a, b in limits.keys() - seen:
         print(f"stale: {a} - {b} is now {GAP} or more apart; drop it from ACCEPTED")
         bad += 1
+    if curve:
+        for name in ("wheelR", "wheelL"):
+            units[name][name] = units[name][name].translate([0, 0, .2])
+        for a, b, gap, overlap in pairs(units):
+            if not (a.startswith("wheel") or b.startswith("wheel")):
+                continue
+            if overlap > 1e-6 or ("mb" in (a, b) and gap < .2 - TOL):
+                print(f"lifted {a} - {b}: gap {gap:.3f}, overlap {overlap:.6f} mm3")
+                bad += 1
     below = {u: merge(parts.values()) for u, parts in units.items() if u != "top"}
-    nub = min(nub_tip(units["top"]["top"], units["mb"][f"sw{s}"]) for s in SWITCHES)
-    plan = json.load(open("shell/flexures/plan.json"))
-    for k, hinge in am.load("shell/flexures/hinges.3mf").items():
-        p = plan[int(k.rsplit("_", 1)[1])]
+    tips = []
+    for s in SWITCHES:
+        switch = units["mb"][f"sw{s}"]
+        tip = nub_tip(units["top"]["top"], switch)
+        tips.append(tip)
+        preload = switch.bounding_box()[5] - tip
+        if abs(preload - .2) > TOL:
+            print(f"sw{s}: preload {preload:.3f} (expected 0.2)")
+            bad += 1
+    nub = min(tips)
+    with open(f"{folder}/plan.json") as source:
+        plan = json.load(source)
+    if curve and (len(hinges) != 32 or hinges.keys() != plan.keys()):
+        raise ValueError("expected 32 matching C hinges and plans")
+    for k, hinge in hinges.items():
+        p = plan[k] if curve else plan[int(k.rsplit("_", 1)[1])]
         if hinge.bounding_box()[2] < nub - TOL:
             print(f"{k} {p['btn']}: reaches z {hinge.bounding_box()[2]:.3f}, below the nubs at {nub:.3f}")
             bad += 1
         pressed = press(hinge, p, TRAVEL)
+        if curve:
+            # The fixed root in the bearing is checked with the shell, not as a moving leaf.
+            normal = np.r_[np.subtract(p["eb"], p["ef"]) / p["free"], 0]
+            plane = normal[:2] @ p["ef"]
+            moving = hinge.trim_by_plane(normal, plane)
+            lowered = pressed.trim_by_plane(normal, plane)
         for u, m in below.items():
-            static, low = am.dist(hinge, m, 1)[0], am.dist(pressed, m, 1)[0]
+            a, b = (moving, lowered) if curve and u.startswith("wheel") else (hinge, pressed)
+            static, low = am.dist(a, m, 1)[0], am.dist(b, m, 1)[0]
             if static < 0.5 - TOL or low < 0.3 - TOL:
                 print(f"{k} {p['btn']} - {u}: static {static:.3f} (>= 0.5), pressed {low:.3f} (>= 0.3)")
                 bad += 1
