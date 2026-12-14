@@ -151,13 +151,11 @@ def floor_openings():
 
 
 def grooves():
-    def rings(center, depth, relief):
+    def rings(center, depth):
         annulus = seats(center, GROOVE_R) - seats(center, GROOVE_R-GROOVE_WIDTH)
-        return (annulus-relief).extrude(depth+.01).translate([0, 0, BASE-.01])
+        return annulus.extrude(depth+.01).translate([0, 0, BASE-.01])
 
-    rear = Section.circle(2.5, 180)
-    relief = rear.translate([-35.42903, -44.60705]) + rear.translate([28.85945, -46.95753])
-    return rings(FRONT_GROOVE, .2, seats(FRONT_SCREW, 5)) + rings(REAR_GROOVE, .4, relief)
+    return rings(FRONT_GROOVE, .2) + rings(REAR_GROOVE, .4)
 
 
 def battery_pocket(cavity):
