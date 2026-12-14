@@ -8,7 +8,7 @@ import numpy as np
 from assembly import load
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shell"))
-from bottom_clean import BASE, FRONT_GROOVE, REAR_GROOVE
+from bottom_clean import BASE, FRONT_GROOVE, MB_HOLES, REAR_GROOVE
 from top_blank import SPLIT
 
 FLOOR_X, SECTION_Y = 34.1, 20.1
@@ -62,6 +62,16 @@ if __name__ == "__main__":
         print(label)
         stock_centers = ((30.38491, 35.25), (30, -40.2))
         floor_features(part, (FRONT_GROOVE, REAR_GROOVE) if label == "clean" else stock_centers)
+    board = units["mb"]["mb"]
+    for label, part in [("stock", stock), ("current", old), ("clean", new)]:
+        for x, y in MB_HOLES:
+            top = am.line(part, x=x+.01, y=y-2.3)[-1][1]
+            spans = am.line(part, y=y+.01, z=10)
+            bore = [c-b for (_, b), (c, _) in zip(spans, spans[1:]) if b < x < c]
+            print(label, "mb seat", (x, y), "top", round(top, 3), "pilot span", np.round(bore, 3))
+        walls = [s for s in am.line(part, y=4.01, z=12.4) if abs(s[0]) < 36]
+        print(label, "locators", np.round(walls, 3), "board", np.round(am.line(board, y=4.01, z=12.4), 3))
+        print(label, "board gap", am.dist(part, board, 1))
     print("width, length, overall height, floor, left wall, right wall")
     print("current", dimensions(old).round(4))
     print("clean  ", dimensions(new).round(4))

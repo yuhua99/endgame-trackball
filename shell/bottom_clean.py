@@ -5,7 +5,7 @@ import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, cylinder, outline, pair, rect
+from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, along_y, box, cylinder, outline, pair, rect
 
 FLOOR = -.2
 BASE = FLOOR - 2.2
@@ -31,13 +31,24 @@ OPENING_R, OPENING_BEVEL = 14, .8
 BTU_TILT = 50
 BTU_FRONT = 450/11
 BTU_ANGLES = (BTU_FRONT, 180-BTU_FRONT, -90)
-CHANNEL_R = 1.5
+CHANNEL_R, CHANNEL_TOP = 1.5, 38.65
 FRONT_GROOVE = (32, 32)
 REAR_GROOVE = (30, -40.2)
 GROOVE_R, GROOVE_WIDTH = 6.3, .6
 BATTERY_DEPTH = 1.4
 BATTERY_HALF_RUN, BATTERY_RUN = 23.5, 21.6
 BATTERY_REAR, BATTERY_ROUND = 21.7328, 1.8
+
+MB_SEAT = 11.6
+MB_HOLES = ((-28.9313, 38.7031), (-23.737, 15.9828), (23.4795, 16.0428), (2.7679, -39.313))
+MB_POST_R = 3.75
+MB_CORNER = (30.15, 40.0)
+SEAT_CHAMFER = 1
+PILOT_DEPTH = 3
+LOCATORS = (-34.5, 32.7)
+LOCATOR_Y = (-2, 10)
+LOCATOR_TOP = 13.958
+LOCATOR_WIDTH, LOCATOR_CHAMFER = 2, .5
 
 
 def skin():
@@ -143,8 +154,7 @@ def floor_openings():
     cuts = opening.translate([0, BALL_Y, 0])
     tilt = np.radians(BTU_TILT)
     reach = CHANNEL_R*np.sin(tilt)+.01
-    channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt),
-                       (FLOOR-BALL_Z+reach)/np.cos(tilt))
+    channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt), -CHANNEL_TOP)
     for angle in BTU_ANGLES:
         cuts += on_btu_axis(channel, angle)
     return cuts
@@ -156,6 +166,41 @@ def grooves():
         return annulus.extrude(depth+.01).translate([0, 0, BASE-.01])
 
     return rings(FRONT_GROOVE, .2) + rings(REAR_GROOVE, .4)
+
+
+def post(center, r):
+    c = SEAT_CHAMFER
+    profile = Section([[(0, FLOOR-.01), (r, FLOOR-.01), (r, MB_SEAT-c), (r-c, MB_SEAT), (0, MB_SEAT)]])
+    return profile.revolve(360).translate([*center, 0])
+
+
+def locator(x):
+    w, c = LOCATOR_WIDTH, LOCATOR_CHAMFER
+    profile = Section([[(x, FLOOR-.01), (x+w, FLOOR-.01), (x+w, LOCATOR_TOP-c),
+                        (x+w-c, LOCATOR_TOP), (x+c, LOCATOR_TOP), (x, LOCATOR_TOP-c)]])
+    y0, y1 = LOCATOR_Y
+    plan = rect(x, y0, w, y1-y0).offset(-.5).offset(.5)
+    return along_y(profile, y0, y1) ^ plan.extrude(LOCATOR_TOP-FLOOR+1).translate([0, 0, FLOOR-.5])
+
+
+def supports():
+    posts = [post(center, MB_POST_R) for center in (*MB_HOLES, MB_CORNER)]
+    grow = BATTERY_ROUND+BATTERY_DEPTH
+    rim = rect(-BATTERY_HALF_RUN-grow, BATTERY_REAR-grow, 2*(BATTERY_HALF_RUN+grow), BATTERY_RUN+2*grow)
+    posts = Manifold.batch_boolean(posts, am.OpType.Add) - rim.extrude(MB_SEAT+1).translate([0, 0, FLOOR-.5])
+    return Manifold.batch_boolean([posts] + [locator(x) for x in LOCATORS], am.OpType.Add)
+
+
+def pilots():
+    lobe = Section.circle(.6, 180)
+    hole = Section.circle(1.1, 180) - Section.batch_boolean([
+        lobe.translate([1.3*np.cos(a), 1.3*np.sin(a)]) for a in np.radians([180, 60, -60])], am.OpType.Add)
+    hole = hole.offset(-.35, am.JoinType.Round).offset(.35, am.JoinType.Round)
+    bottom = MB_SEAT-PILOT_DEPTH
+    bore = hole.extrude(PILOT_DEPTH+.01).translate([0, 0, bottom])
+    chamfer = Section([[(0, 11.2), (1.3, 11.2), (1.71, MB_SEAT+.01), (0, MB_SEAT+.01)]]).revolve(360)
+    return Manifold.batch_boolean([(bore+chamfer).translate([x, y, 0]) for x, y in MB_HOLES],
+                                  am.OpType.Add)
 
 
 def battery_pocket(cavity):
@@ -176,8 +221,8 @@ def shell():
     cavity, lip = wall_profiles()
     inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
     tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
-    case = (skin() - inside + tongue) - screw_holes() - pair(wheel_window())
-    return case - floor_openings() - grooves() - battery_pocket(cavity)
+    case = (skin() - inside + tongue + supports()) - screw_holes() - pair(wheel_window())
+    return case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
 
 
 if __name__ == "__main__":
