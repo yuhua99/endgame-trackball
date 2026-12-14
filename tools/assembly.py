@@ -5,6 +5,7 @@ Run from the repo root; import with `sys.path` holding tools/ (a script in tools
 import am
 from am import Manifold
 
+CURVE_SHAFT_R = 1.8
 SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
 # stock encoder board per rear corner: scroll axis and turn of the board about it (not mirrored)
 ENCODERS = {"R": ((31.93, -40.38), -90), "L": ((-31.93, -40.38), -180)}

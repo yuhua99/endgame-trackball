@@ -3,8 +3,14 @@
 Run from the repo root: uv run --project .agents/skills/am wheel/wheel.py
 """
 import math
+import sys
+from pathlib import Path
 import am
 from am import CrossSection, JoinType
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from assembly import CURVE_SHAFT_R
 
 Z0, Z1 = 6.6, 11.2
 R_IN, R_OUT = 3.9, 9.75
@@ -49,8 +55,16 @@ def chamfers():
     return bottom.revolve() + top.revolve()
 
 
-base = am.load("wheel/wheel_base.3mf")["wheel_0"]
-wheel = base - windows() - chamfers()
-assert wheel.status().name == "NoError" and len(wheel.decompose()) == 1
-print(f"volume {wheel.volume():.0f} mm3, base {base.volume():.0f} mm3")
-am.export({"wheel_0": wheel}, "wheel/wheel.3mf")
+def curve_wheel(wheel):
+    r = CURVE_SHAFT_R
+    profile = [(r, Z1), (SHAFT_R+.5, Z1), (SHAFT_R+.5, SHAFT_Z+1), (0, SHAFT_Z+1),
+               (0, SHAFT_Z), (r-C, SHAFT_Z), (r, SHAFT_Z-C)]
+    return wheel - CrossSection([profile]).revolve(360)
+
+
+if __name__ == "__main__":
+    base = am.load("wheel/wheel_base.3mf")["wheel_0"]
+    wheel = base - windows() - chamfers()
+    for name, part in [("wheel", wheel), ("wheel_curve", curve_wheel(wheel))]:
+        assert part.status().name == "NoError" and len(part.decompose()) == 1
+        am.export({"wheel_0": part}, f"wheel/{name}.3mf")

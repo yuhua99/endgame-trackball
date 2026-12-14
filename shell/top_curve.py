@@ -1,4 +1,4 @@
-"""New C exterior study. Run with uv run --project .agents/skills/am --with shapely shell/top_curve.py."""
+"""New C frame and eight loose keys. Run with uv run --project .agents/skills/am --with shapely shell/top_curve.py."""
 from pathlib import Path
 
 import am
@@ -10,8 +10,10 @@ from shapely.geometry import Point, Polygon, box
 
 from top_blank import (
     AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, THICKNESS, TOP, WALL,
-    outline, pair, rear_lip_clearance, reset, usb_opening, wheel_opening,
+    cylinder, outline, pair, plungers, rear_lip_clearance, rect, reset, screw_seats,
+    usb_opening, wheel_opening,
 )
+from assembly import CURVE_SHAFT_R
 
 BALL_Y = -6.9
 CROWN = TOP + 1.5
@@ -127,7 +129,28 @@ def roof():
     return Manifold(Mesh64(vertices, faces.astype(np.uint64)))
 
 
-def model():
+def bearings():
+    bore = CURVE_SHAFT_R + .1
+    radius = bore + 1.2
+    hub = Section.circle(radius, 180)
+    width, fillet = 2.6, 1.8
+    inner_r = REAR_R - WALL
+    corner = rect(-20, 0, 20, 20).offset(inner_r, JoinType.Round, 360)
+    arm = rect(0, -width/2, REAR_R, width)
+    ribs = hub
+    for angle in (-112.5, -45, 22.5):
+        ribs += arm.rotate(angle)
+    openings = corner.offset(.005, JoinType.Round) - ribs
+    openings = openings.offset(-fillet, JoinType.Round, 180).offset(fillet, JoinType.Round, 180)
+    # Carry the full fillets into the wall rather than ending them at its inner face.
+    stock = ribs.offset(2*fillet, JoinType.Round) ^ corner.offset(.55, JoinType.Round)
+    web = stock - openings
+    support = web.extrude(2.4).translate([0, 0, 12.05])
+    seat = cylinder(0, 0, radius, 11.4, 16.55) + support - cylinder(0, 0, bore, 11, 17)
+    return pair(seat.translate([AX, AY, 0]))
+
+
+def components():
     top = roof()
     inner = top.translate([0, 0, -THICKNESS])
     bore = Section([[(0, 12), (25.2, 12), (26.065, 16.8), (26.91, TOP),
@@ -137,7 +160,15 @@ def model():
     frame = reset(upper - usb_opening() - pair(wheel_opening())) - bore
     pads = keys()
     openings = pads.offset(GAP, JoinType.Round).extrude(12).translate([0, 0, 13])
-    return {"Frame": frame - openings, "Keys": (top - inner - bore) ^ pads.extrude(12).translate([0, 0, 13])}
+    buttons = (top - inner - bore) ^ pads.extrude(12).translate([0, 0, 13])
+    return {"Frame": frame - openings, "Keys": buttons, "Bearing": bearings(),
+            "Pins": plungers(CROWN-THICKNESS+.5), "M2": screw_seats(13, 13)}
+
+
+def model():
+    parts = components()
+    return {"Frame": parts["Frame"] + parts["Bearing"] + parts["M2"],
+            "Keys": parts["Keys"] + parts["Pins"]}
 
 
 if __name__ == "__main__":
