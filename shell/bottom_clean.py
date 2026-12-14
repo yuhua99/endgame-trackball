@@ -38,8 +38,6 @@ GROOVE_R, GROOVE_WIDTH = 6.3, .6
 BATTERY_DEPTH = 1.4
 BATTERY_HALF_RUN, BATTERY_RUN = 23.5, 21.6
 BATTERY_REAR, BATTERY_ROUND = 21.7328, 1.8
-BOARD_POST = (23.737, 15.9828)
-BOARD_POST_R = 3.75
 
 
 def skin():
@@ -162,23 +160,17 @@ def grooves():
     return rings(FRONT_GROOVE, .2, seats(FRONT_SCREW, 5)) + rings(REAR_GROOVE, .4, relief)
 
 
-def board_feet():
-    x = np.linspace(17.4, 21.8, 45)
-    y = np.polyval([.014, -.1044, -.0144, 19.3691], x-20)
-    root = Section([np.vstack([[x[0], BOARD_POST[1]], [x[-1], BOARD_POST[1]],
-                               np.column_stack([x, y])[::-1]])])
-    return seats(BOARD_POST, BOARD_POST_R) + root + root.mirror([1, 0])
-
-
 def battery_pocket(cavity):
-    core = rect(-BATTERY_HALF_RUN, BATTERY_REAR, 2*BATTERY_HALF_RUN, BATTERY_RUN)
     bottom = FLOOR-BATTERY_DEPTH
     rings = []
     for rise in (0, BATTERY_DEPTH+.01):
-        edge = core.offset(BATTERY_ROUND+rise, am.JoinType.Round, circular_segments=180)
-        points = edge.to_polygons()[0]
+        radius = BATTERY_ROUND+rise
+        half = BATTERY_HALF_RUN+radius
+        sides = rect(-half, BATTERY_REAR, 2*half, BATTERY_RUN+radius)
+        rear = seats((BATTERY_HALF_RUN, BATTERY_REAR), radius)
+        points = (sides+rear).to_polygons()[0]
         rings.append(np.c_[points, np.full(len(points), bottom+rise)])
-    limit = (cavity-board_feet()).extrude(BATTERY_DEPTH+.02).translate([0, 0, bottom-.01])
+    limit = cavity.extrude(BATTERY_DEPTH+.02).translate([0, 0, bottom-.01])
     return Manifold.hull_points(np.vstack(rings)) ^ limit
 
 
