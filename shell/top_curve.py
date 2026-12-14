@@ -11,7 +11,7 @@ from shapely.geometry import Point, Polygon, box
 
 from top_blank import (
     AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, THICKNESS, TOP, WALL,
-    cylinder, outline, pair, plungers, rear_lip_clearance, rect, reset, screw_seats,
+    cylinder, outline, pair, plungers, rect, reset, screw_seats,
     usb_opening, wheel_opening,
 )
 from assembly import CURVE_SHAFT_R, merge
@@ -195,7 +195,7 @@ def components():
     pads = keys()
     openings = pads.offset(GAP, JoinType.Round).extrude(12).translate([0, 0, 13])
     buttons = ((top - inner) ^ pads.extrude(12).translate([0, 0, 13])) + plungers(TOP)
-    skin = reset(top - cavity() - rear_lip_clearance() - usb_opening() - pair(wheel_opening()))
+    skin = reset(top - cavity() - usb_opening() - pair(wheel_opening()))
     skin = skin - bore - openings
     frame = skin - pair(cylinder(AX, AY, BORE_R, 15, 17.95)) + bearings() + screw_seats(13, 13)
     return {"Frame": frame, "Keys": buttons}
