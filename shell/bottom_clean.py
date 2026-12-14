@@ -5,7 +5,7 @@ import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-from top_blank import AX, AY, HALF, REAR_R, SPLIT, WALL, cylinder, outline, pair, rect
+from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, cylinder, outline, pair, rect
 
 FLOOR = -.2
 BASE = FLOOR - 2.2
@@ -44,20 +44,53 @@ def seats(center, radius):
     return circle.translate([x, y]) + circle.translate([-x, y])
 
 
-def wall_profiles():
-    rim = outline(WALL+FIT) - seats(FRONT_SCREW, FRONT_SEAT_R+FIT)
-    rim = rim.offset(-1.5).offset(1.5)
-    inside = rim.offset(-LIP)
-    cavity = inside - seats(REAR_SCREW, REAR_POST_R)
-    cavity = cavity.offset(-.8).offset(.8)
+def front_profile(inset):
+    corner = np.array([HALF-FRONT_R, FRONT-FRONT_R])
+    fillet = 1.5
+    radius = FRONT_R-WALL-FIT
+    seat = FRONT_SEAT_R+FIT
+    delta = FRONT_SCREW-corner
+    distance = np.linalg.norm(delta)
+    a, b = radius-fillet, seat+fillet
+    turn = np.arccos((a*a+distance*distance-b*b)/(2*a*distance))
+    lo, hi = np.arctan2(delta[1], delta[0]) + np.array([-turn, turn])
+    centers = corner + a*np.column_stack([np.cos([lo, hi]), np.sin([lo, hi])])
+    dx, dy = (centers-FRONT_SCREW).T
+    start, end = np.arctan2(dy, dx)
 
-    front = rect(-HALF, AY+9.85, 2*HALF, 2*HALF)
+    def arc(center, r, first, last):
+        steps = int(np.ceil(abs(last-first)/np.radians(1)))
+        angles = np.linspace(first, last, steps+1)
+        return center + r*np.column_stack([np.cos(angles), np.sin(angles)])
+
+    edge = np.vstack([
+        [HALF-WALL-FIT-inset, 0],
+        arc(corner, radius-inset, 0, lo),
+        arc(centers[0], fillet-inset, lo, start+np.pi)[1:],
+        arc(FRONT_SCREW, seat+inset, start, end-2*np.pi)[1:],
+        arc(centers[1], fillet-inset, end-np.pi, hi)[1:],
+        arc(corner, radius-inset, hi, np.pi/2)[1:],
+    ])
+    return Section([np.vstack([edge, edge[::-1]*[-1, 1]])])
+
+
+def wall_profiles():
+    front = front_profile(LIP)
+    front_lip = front_profile(0) - front
+
     rear = AY-REAR_R
+    lower = rect(-HALF, rear, 2*HALF, -rear)
+    inside = outline(WALL_THICKNESS)
+    cavity = inside - seats(REAR_SCREW, REAR_POST_R)
+    cavity = cavity.offset(-.8).offset(.8) ^ lower
+
+    sides = rect(-HALF, AY+9.85, 2*HALF, 2*HALF)
     half_run = REAR_SCREW[0]-REAR_POST_R
     back = rect(-half_run, rear, 2*half_run, WALL_THICKNESS+1)
-    lip = (rim - inside) ^ (front + back)
+    lip = (outline(WALL+FIT) - inside) ^ (sides + back)
     end_round = LIP/2-.01
-    return cavity, lip.offset(-end_round).offset(end_round)
+    lip = lip.offset(-end_round).offset(end_round) ^ lower
+    return front + cavity, front_lip + lip
 
 
 def screw_holes():
