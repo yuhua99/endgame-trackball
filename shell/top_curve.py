@@ -156,8 +156,11 @@ def bearings():
 def cavity():
     x, y = np.meshgrid(np.linspace(-46, 46, 185), np.linspace(-55, 50, 211))
     a = np.abs(x)
-    z = 16.6 + .21*smoothstep((y-10)/6)*smoothstep((40-y)/4)*smoothstep((38-a)/7)
-    z += 1.88*smoothstep((y-28)/13)*smoothstep((12-a)/5)
+    # Flush with the leaves except over the front switches, the front components and USB-C.
+    switches = smoothstep((a-7)/2)*smoothstep((23-a)/2)*smoothstep((y-15.5)/2)*smoothstep((26-y)/2)
+    front = smoothstep((y-25)/4)*smoothstep((40-y)/4)*smoothstep((38-a)/7)
+    z = BASE + (16.86-BASE)*(switches+front)
+    z += (18.48-BASE)*smoothstep((y-28)/13)*smoothstep((12-a)/5)
     z -= 1.42*smoothstep((-y-44)/9)
 
     vertices = np.c_[x.ravel(), y.ravel(), z.ravel()]
@@ -171,17 +174,6 @@ def cavity():
                        np.c_[edge, nxt+count, nxt], ceiling[:, ::-1]+count])
     mesh = Manifold(Mesh64(np.vstack([vertices, vertices*[1, 1, 0]]), faces.astype(np.uint64)))
     return mesh.simplify(.0005) ^ outline(WALL).extrude(23)
-
-
-def ring_relief():
-    def blend(v):
-        x, y, z = v.T
-        angle = np.degrees(np.arctan2(-y, abs(x)))
-        t = smoothstep((angle-3.5)/5)*smoothstep((39-angle)/6)
-        return np.c_[x, y, z-5*(1-t)]
-
-    taper = Section([[(27.55, 15), (29.65, 15), (29.65, 19.6), (27.55, 17.57)]]).revolve(720)
-    return taper.warp_batch(blend).translate([0, BALL_Y, 0])
 
 
 def underside(v):
@@ -204,7 +196,7 @@ def components():
     openings = pads.offset(GAP, JoinType.Round).extrude(12).translate([0, 0, 13])
     buttons = ((top - inner) ^ pads.extrude(12).translate([0, 0, 13])) + plungers(TOP)
     skin = reset(top - cavity() - rear_lip_clearance() - usb_opening() - pair(wheel_opening()))
-    skin = skin - bore - (openings + ring_relief())
+    skin = skin - bore - openings
     frame = skin - pair(cylinder(AX, AY, BORE_R, 15, 17.95)) + bearings() + screw_seats(13, 13)
     return {"Frame": frame, "Keys": buttons}
 
