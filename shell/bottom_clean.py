@@ -15,13 +15,10 @@ FRONT_SCREW = (38.75, 39.8)
 REAR_SCREW = (16.91, -48.9)
 POST_R = 3.5
 LIP = .8
-LEDGE_Z = SPLIT - 1
+FIT = .205
+SIDE_WALL = WALL + FIT + LIP
 WINDOW_Z = 2.9
 WHEEL_CLEAR = 13.7
-
-
-def screw_post(x, y):
-    return cylinder(x, y, POST_R, FLOOR, SPLIT)
 
 
 def screw_hole(x, y):
@@ -32,38 +29,37 @@ def screw_hole(x, y):
 
 def front_joint():
     x, y = FRONT_SCREW
-    keep = outline(WALL+.205)
+    keep = outline(WALL+FIT)
     for side in (-1, 1):
         keep -= Section.circle(3.4).translate([side*x, y])
     keep = keep.offset(-1.5).offset(1.5)
     inside = keep.offset(-LIP)
     span = rect(-HALF, AY+9.85, 2*HALF, 100)
     tongue = (keep - inside) ^ span
-    ledge = (outline(WALL-.01) - inside) ^ span
-    side_run = rect(x, AY, HALF-x, y-AY)
-    sides = ledge ^ (side_run + side_run.mirror([1, 0]))
-    return ledge, tongue, sides
+    return inside, tongue
 
 
 def rear_joint():
     x, y = REAR_SCREW
-    half = x-POST_R-LIP/2
-    center = y-2.25
-    tongue = rect(-half, center-LIP/2, 2*half, LIP)
-    for side in (-1, 1):
-        tongue += Section.circle(LIP/2).translate([side*half, center])
-    back = AY-REAR_R+WALL-.01
-    ledge = tongue + rect(-half-LIP/2, back, 2*half+LIP, center-back)
-    return ledge, tongue
+    radius = POST_R+FIT+LIP/2
 
+    def arc(start, end):
+        angles = np.radians(np.linspace(start, end, int(end-start)+1))
+        points = np.column_stack([np.cos(angles), np.sin(angles)])
+        outside = (radius+LIP/2)*points
+        band = np.vstack([outside, (radius-LIP/2)*points[::-1]])
+        curve = Section([band])
+        for point in (points[0], points[-1]):
+            curve += Section.circle(LIP/2).translate(radius*point)
+        return curve.translate([x, y])
 
-def joint():
-    front, front_lip, sides = front_joint()
-    rear, rear_lip = rear_joint()
-    walls = sides.extrude(LEDGE_Z-FLOOR).translate([0, 0, FLOOR])
-    ledge = (front + rear).extrude(SPLIT-LEDGE_Z).translate([0, 0, LEDGE_Z])
-    tongue = (front_lip + rear_lip).extrude(1.5).translate([0, 0, SPLIT])
-    return walls + ledge + tongue
+    inner = arc(78, 214)
+    outer = arc(-42, -19)
+    base = Section.batch_hull([Section.circle(POST_R).translate([x, y]), inner, outer])
+    tongue = inner + outer + rect(0, y-2.25-LIP/2, x-3.4, LIP)
+    tongue += rect(x+3.05, y-2.74-LIP/2, 2.3, LIP)
+    tongue += Section.circle(LIP/2).translate([x+5.35, y-2.74])
+    return base + base.mirror([1, 0]), tongue + tongue.mirror([1, 0])
 
 
 def wheel_window():
@@ -71,7 +67,7 @@ def wheel_window():
     profile = rect(-1, WINDOW_Z+radius, end+1-radius, SPLIT-WINDOW_Z).offset(radius)
     layers = [profile.extrude(.001).translate([0, 0, bevel-.001]),
               profile.offset(bevel+.1).extrude(.001).translate([0, 0, -.101])]
-    side = profile.extrude(WALL+1) + Manifold.batch_hull(layers)
+    side = profile.extrude(SIDE_WALL+1) + Manifold.batch_hull(layers)
     side = side.rotate([90, 0, 90]).mirror([1, 0, 0]).translate([REAR_R, 0, 0])
     corner = Section([[(0, WINDOW_Z), (REAR_R-bevel, WINDOW_Z),
                        (REAR_R+1, WINDOW_Z-bevel-1), (REAR_R+1, SPLIT+1),
@@ -89,10 +85,13 @@ def shell():
         edge = outline(inset).to_polygons()[0]
         rings.append(np.c_[edge, np.full(len(edge), z)])
     outside = Manifold.hull_points(np.vstack(rings))
-    cavity = outline(WALL).extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
-    posts = pair(screw_post(*FRONT_SCREW) + screw_post(*REAR_SCREW))
+    inside, front_lip = front_joint()
+    rear_posts, rear_lip = rear_joint()
+    cavity_profile = (inside - rear_posts).offset(-.8).offset(.8)
+    cavity = cavity_profile.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
+    tongue = (front_lip + rear_lip).extrude(1.5).translate([0, 0, SPLIT])
     holes = pair(screw_hole(*FRONT_SCREW) + screw_hole(*REAR_SCREW))
-    return outside - cavity + posts + joint() - holes - pair(wheel_window())
+    return outside - cavity + tongue - holes - pair(wheel_window())
 
 
 if __name__ == "__main__":
