@@ -26,6 +26,21 @@ WINDOW_ROUND = 1.5
 WINDOW_BEVEL = .4
 WHEEL_CLEAR = 13.7
 
+BALL_Y, BALL_Z = -6.9, 27.1
+OPENING_R, OPENING_BEVEL = 14, .8
+BTU_TILT = 50
+BTU_FRONT = 450/11
+BTU_ANGLES = (BTU_FRONT, 180-BTU_FRONT, -90)
+CHANNEL_R = 1.5
+FRONT_GROOVE = (32, 32)
+REAR_GROOVE = (30, -40.2)
+GROOVE_R, GROOVE_WIDTH = 6.3, .6
+BATTERY_DEPTH = 1.4
+BATTERY_HALF_RUN, BATTERY_RUN = 23.5, 21.6
+BATTERY_REAR, BATTERY_ROUND = 21.7328, 1.8
+BOARD_POST = (23.737, 15.9828)
+BOARD_POST_R = 3.75
+
 
 def skin():
     levels = [(BOTTOM_ROUND*(1-np.sin(a)), BASE+BOTTOM_ROUND*(1-np.cos(a)))
@@ -119,11 +134,60 @@ def wheel_window():
     return (slot + clearance).translate([AX, AY, 0])
 
 
+def on_btu_axis(part, angle):
+    return part.rotate([0, -BTU_TILT, angle]).translate([0, BALL_Y, BALL_Z])
+
+
+def floor_openings():
+    r, c = OPENING_R, OPENING_BEVEL
+    opening = Section([[(0, BASE-.01), (r+c+.01, BASE-.01), (r, BASE+c),
+                        (r, FLOOR+.01), (0, FLOOR+.01)]]).revolve(360)
+    cuts = opening.translate([0, BALL_Y, 0])
+    tilt = np.radians(BTU_TILT)
+    reach = CHANNEL_R*np.sin(tilt)+.01
+    channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt),
+                       (FLOOR-BALL_Z+reach)/np.cos(tilt))
+    for angle in BTU_ANGLES:
+        cuts += on_btu_axis(channel, angle)
+    return cuts
+
+
+def grooves():
+    def rings(center, depth, relief):
+        annulus = seats(center, GROOVE_R) - seats(center, GROOVE_R-GROOVE_WIDTH)
+        return (annulus-relief).extrude(depth+.01).translate([0, 0, BASE-.01])
+
+    rear = Section.circle(2.5, 180)
+    relief = rear.translate([-35.42903, -44.60705]) + rear.translate([28.85945, -46.95753])
+    return rings(FRONT_GROOVE, .2, seats(FRONT_SCREW, 5)) + rings(REAR_GROOVE, .4, relief)
+
+
+def board_feet():
+    x = np.linspace(17.4, 21.8, 45)
+    y = np.polyval([.014, -.1044, -.0144, 19.3691], x-20)
+    root = Section([np.vstack([[x[0], BOARD_POST[1]], [x[-1], BOARD_POST[1]],
+                               np.column_stack([x, y])[::-1]])])
+    return seats(BOARD_POST, BOARD_POST_R) + root + root.mirror([1, 0])
+
+
+def battery_pocket(cavity):
+    core = rect(-BATTERY_HALF_RUN, BATTERY_REAR, 2*BATTERY_HALF_RUN, BATTERY_RUN)
+    bottom = FLOOR-BATTERY_DEPTH
+    rings = []
+    for rise in (0, BATTERY_DEPTH+.01):
+        edge = core.offset(BATTERY_ROUND+rise, am.JoinType.Round, circular_segments=180)
+        points = edge.to_polygons()[0]
+        rings.append(np.c_[points, np.full(len(points), bottom+rise)])
+    limit = (cavity-board_feet()).extrude(BATTERY_DEPTH+.02).translate([0, 0, bottom-.01])
+    return Manifold.hull_points(np.vstack(rings)) ^ limit
+
+
 def shell():
     cavity, lip = wall_profiles()
     inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
     tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
-    return (skin() - inside + tongue) - screw_holes() - pair(wheel_window())
+    case = (skin() - inside + tongue) - screw_holes() - pair(wheel_window())
+    return case - floor_openings() - grooves() - battery_pocket(cavity)
 
 
 if __name__ == "__main__":
