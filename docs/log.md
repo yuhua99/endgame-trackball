@@ -54,3 +54,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - New C: user chose matched side-key ends and a common crown for the keys and frame, raised locally above USB-C to preserve the lip and with keys set back to widen the thin ball ring (`66effb5`).
 - New C: user chose the smaller upper shaft and rounded three-arm seat A to blend into the walls and keep the keys free; retain the bottom screw pattern and integrate the insert seats and plungers so the model rebuilds without preview files (`d7bedd7`).
 - New C: user chose C-Hinge-14 to suspend all eight keys on opposing coplanar leaves anchored to the existing frame; keep the approved layout and export individual leaves for press checks alongside the fused shell (`088a758`).
+- Clean bottom battery pocket: removed both post-foot projections and squared the two front corners (user: unnecessary bumps and rounding; keep the slope continuous) (`7c00af7`).
