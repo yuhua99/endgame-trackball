@@ -40,7 +40,7 @@ Docs hold what the meshes and code cannot show: rules, the user's decisions and 
 - Measure fits on the assembly from `tools/assembly.py` (`load()` gives every part in place; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
 - Show the user where something is with a figure (`figures` skill); coordinates stay in scripts and commit messages.
 - After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0. A clash the user accepts goes into its `ACCEPTED` with its limits and the reason it is accepted.
-- Self-check changes. This repo requires no separate reviewer.
+- Self-check changes. A reviewer reads only the Python scripts; it does not build, probe, render or measure.
 - Commit each finished step without asking. Messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Model scripts: time one pass before looping booleans or probes; run anything over 1 min in the background under `timeout 600`, logging progress with `flush=True`.
-- Fix faulty geometry at the modelling step that made it; a part is done when every label loads `NoError` with the intended body count.
+- Change geometry in the Python code that builds the feature, never by patching or cutting the finished model; keep that code concise. A part is done when every label loads `NoError` with the intended body count.
