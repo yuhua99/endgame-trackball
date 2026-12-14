@@ -40,36 +40,30 @@ def front_joint():
     span = rect(-HALF, AY+9.85, 2*HALF, 100)
     tongue = (keep - inside) ^ span
     ledge = (outline(WALL-.01) - inside) ^ span
-    return ledge, tongue
+    side_run = rect(x, AY, HALF-x, y-AY)
+    sides = ledge ^ (side_run + side_run.mirror([1, 0]))
+    return ledge, tongue, sides
 
 
 def rear_joint():
     x, y = REAR_SCREW
-    radius = POST_R+.205+LIP/2
-
-    def arc(start, end):
-        angles = np.radians(np.linspace(start, end, int(end-start)+1))
-        points = np.column_stack([np.cos(angles), np.sin(angles)])
-        band = np.vstack([(radius+LIP/2)*points, (radius-LIP/2)*points[::-1]])
-        curve = Section([band])
-        for point in (points[0], points[-1]):
-            curve += Section.circle(LIP/2).translate(radius*point)
-        return curve.translate([x, y])
-
-    inner = rect(0, y-2.25-LIP/2, x-3.4, LIP) + arc(78, 214)
-    outer = rect(x+3.05, y-2.74-LIP/2, 2.3, LIP) + arc(-42, -19)
-    outer += Section.circle(LIP/2).translate([x+5.35, y-2.74])
-    tongue = inner + outer
-    tongue += tongue.mirror([1, 0])
-    return tongue.offset(.3), tongue
+    half = x-POST_R-LIP/2
+    center = y-2.25
+    tongue = rect(-half, center-LIP/2, 2*half, LIP)
+    for side in (-1, 1):
+        tongue += Section.circle(LIP/2).translate([side*half, center])
+    back = AY-REAR_R+WALL-.01
+    ledge = tongue + rect(-half-LIP/2, back, 2*half+LIP, center-back)
+    return ledge, tongue
 
 
 def joint():
-    front, front_lip = front_joint()
+    front, front_lip, sides = front_joint()
     rear, rear_lip = rear_joint()
+    walls = sides.extrude(LEDGE_Z-FLOOR).translate([0, 0, FLOOR])
     ledge = (front + rear).extrude(SPLIT-LEDGE_Z).translate([0, 0, LEDGE_Z])
     tongue = (front_lip + rear_lip).extrude(1.5).translate([0, 0, SPLIT])
-    return ledge + tongue
+    return walls + ledge + tongue
 
 
 def wheel_window():
