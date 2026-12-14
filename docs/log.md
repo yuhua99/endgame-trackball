@@ -52,3 +52,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Top blank: user chose a parametric rebuild with simple walls, retained assembly interfaces and eight round plungers for the new button layout; omit the rear center post because it supports neither the board nor the bottom shell (`1020e10`).
 - Top blank: user centered the USB opening vertically on the board connector to remove excess space below it and thinned both bearing walls without changing shaft fit (`2fb054a`).
 - New C: user chose matched side-key ends and a common crown for the keys and frame, raised locally above USB-C to preserve the lip and with keys set back to widen the thin ball ring (`66effb5`).
+- New C: user chose the smaller upper shaft and rounded three-arm seat A to blend into the walls and keep the keys free; retain the bottom screw pattern and integrate the insert seats and plungers so the model rebuilds without preview files (`d7bedd7`).
