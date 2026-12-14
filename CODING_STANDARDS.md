@@ -7,14 +7,6 @@ The reviewer applies these rules to every shell, wheel and PCB change. Each rule
 - Snap fits: no relief slots or extra flexures; a snap fit flexes through the compliance of an existing wall.
 - Nothing odd on the exterior wall: no steps, notches or patches. New faces meet their neighbours either coplanar or along a deliberate edge, with no steps under 0.1 mm.
 - Fix a self-intersection by rebuilding the feature that made it. A fill or cut that looks discontinuous is rejected.
-- Keep the front / Type-C area simple and symmetric left to right.
-
-## Scope
-- Top shell: each button hangs only on its flexures; nothing else may hang under or press on the buttons.
-- Top-shell hinges are single leaves, all of one width and one thickness, at least 0.7 thick; each button hangs on at least three that reach the frame from different directions. Aim for the softest press whose leaves do not break over long use triggering the switch; leaf length, position and count are otherwise free.
-- Top-shell hinges anchor on the ball ring or an existing frame wall where possible; do not grow a new post just to anchor a hinge. Bottom-shell parts (wheels, encoder boards) keep clear of the buttons and flexures.
-- No hinge part, leaf or post, reaches below the switch nubs. Walls and posts of the frame that hinges end in are frame, not hinge: the wheel bearing posts reach lower (user decision). Every nub preloads its plunger 0.2 mm.
-- Keep the 0.5 mm steps on the motherboard supports.
 
 ## Fit claims
 - State retention and play as free travel along the load direction until contact, not as the minimum surface distance.
