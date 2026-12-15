@@ -117,15 +117,20 @@ def wheel_opening():
     return slot.refine_to_length(.25).warp_batch(wrap) + cylinder(AX, AY, 13.7, 0, 11.7)
 
 
+FRONT_SEAT, REAR_SEAT = (38.75, 39.8, 3.2), (16.91, -48.9, 3.5)  # x, y, radius
+
+
 def screw_seat(x, y, radius, top):
     post = cylinder(x, y, radius, SPLIT, top)
     lead = Manifold.cylinder(.5, 1.85, 1.6).translate([x, y, SPLIT-.1])
     return post - lead - cylinder(x, y, 1.6, SPLIT, 10.5)
 
 
-def screw_seats(top, foot_top):
-    front = screw_seat(38.75, 39.8, 3.2, top)
-    rear = screw_seat(16.91, -48.9, 3.5, top) + box(14.56, 19.26, -52.5, -51.3, SPLIT, foot_top)
+def screw_seats(top, foot_top=None):
+    front = screw_seat(*FRONT_SEAT, top)
+    rear = screw_seat(*REAR_SEAT, top)
+    if foot_top:
+        rear += box(14.56, 19.26, -52.5, -51.3, SPLIT, foot_top)
     return pair(front + rear)
 
 

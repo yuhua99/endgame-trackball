@@ -10,7 +10,7 @@ from shapely.affinity import scale
 from shapely.geometry import Point, Polygon, box
 
 from top_blank import (
-    AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, THICKNESS, TOP, WALL,
+    AX, AY, FRONT, FRONT_R, FRONT_SEAT, REAR_SEAT, HALF, REAR_R, SPLIT, THICKNESS, TOP, WALL,
     cylinder, outline, pair, plungers, rect, reset, screw_seats,
     usb_opening, wheel_opening,
 )
@@ -25,6 +25,7 @@ GAP = 0.5
 HALF_DIVIDER = 0.75 + GAP
 KEY_RADIUS = 28.966  # Before corner smoothing; the finished ring is narrower.
 TIP_SUM = 40.25 - 49.6
+SEAT_FILLET = 1.5 + .205  # The clean bottom lip's seat fillet plus its fit.
 STOP_TRAVEL = .7
 # Right-side key-edge points (x, y, outward normal) of the overtravel tabs, three around each plunger.
 STOPS = [
@@ -164,7 +165,7 @@ def bearings():
 
 
 def cavity():
-    x, y = np.meshgrid(np.linspace(-46, 46, 185), np.linspace(-55, 50, 211))
+    x, y = np.meshgrid(np.linspace(-46, 46, 369), np.linspace(-55, 50, 421))
     a = np.abs(x)
     # Flush with the leaves except over the front switches, the front components and USB-C.
     switches = smoothstep((a-7)/2)*smoothstep((23-a)/2)*smoothstep((y-15.5)/2)*smoothstep((26-y)/2)
@@ -199,6 +200,17 @@ def underside(v):
     return np.c_[x, y, z+lift*mask]
 
 
+def seat_fillets(top):
+    """Screw seats closed into the wall with concave fillets, as the bearing webs join it."""
+    rings = []
+    for x, y, radius in (FRONT_SEAT, REAR_SEAT):
+        seat = Section.circle(radius, 180).translate([x, y])
+        solid = seat + (outline(WALL-.5) - outline(WALL))
+        joined = solid.offset(SEAT_FILLET, JoinType.Round).offset(-SEAT_FILLET, JoinType.Round)
+        rings.append(joined ^ seat.offset(2*SEAT_FILLET, JoinType.Round) - seat.offset(-1, JoinType.Round))
+    return pair(Section.batch_boolean(rings, am.OpType.Add).extrude(top-SPLIT).translate([0, 0, SPLIT]))
+
+
 def stops(inner, openings):
     """Frame tabs 1 mm under the key edges, STOP_TRAVEL below the key backs; beyond the key slots they rise
     into the frame."""
@@ -219,7 +231,7 @@ def components():
     hollow = cavity()
     skin = reset(top - hollow - usb_opening() - pair(wheel_opening()))
     skin = skin - bore - openings + (stops(inner, openings) - hollow - bore)
-    frame = skin - pair(cylinder(AX, AY, BORE_R, 15, 17.95)) + bearings() + screw_seats(13, 13)
+    frame = skin - pair(cylinder(AX, AY, BORE_R, 15, 17.95)) + bearings() + screw_seats(13) + seat_fillets(13)
     return {"Frame": frame, "Keys": buttons}
 
 
