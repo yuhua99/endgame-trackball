@@ -64,7 +64,6 @@ def curve_wheel(wheel):
 
 if __name__ == "__main__":
     base = am.load("wheel/wheel_base.3mf")["wheel_0"]
-    wheel = base - windows() - chamfers()
-    for name, part in [("wheel", wheel), ("wheel_curve", curve_wheel(wheel))]:
-        assert part.status().name == "NoError" and len(part.decompose()) == 1
-        am.export({"wheel_0": part}, f"wheel/{name}.3mf")
+    wheel = curve_wheel(base - windows() - chamfers())
+    assert wheel.status().name == "NoError" and len(wheel.decompose()) == 1
+    am.export({"wheel_0": wheel}, "wheel/wheel_curve.3mf")

@@ -15,13 +15,10 @@ def merge(ms):
     return Manifold.batch_boolean(list(ms), am.OpType.Add)
 
 
-def shell_sources(curve):
-    top = "top_curve" if curve else "top_case"
-    wheel = "wheel_curve" if curve else "wheel"
-    return "shell/bottom_case.3mf", f"shell/{top}.3mf", f"wheel/{wheel}.3mf"
+SOURCES = ("shell/bottom_case.3mf", "shell/top_curve.3mf", "wheel/wheel_curve.3mf")
 
 
-def load(*, curve=False):
+def load():
     """{unit: {name: Manifold}}; a unit is parts fixed to each other (a board and what is soldered on it).
 
     Names: bottom, top; mb (board), sw<label> (the 8 D2LS switches), mb_<label> (other motherboard parts);
@@ -29,10 +26,10 @@ def load(*, curve=False):
     (FPC connector) of the stock encoder board with an R or L suffix, flat on the floor at z -0.2; wheelR/wheelL
     (scroll wheel) on each axis, turned with the board so its hex lies in the EC05E hex hole.
     """
-    bottom_path, top_path, wheel_path = shell_sources(curve)
+    bottom_path, top_path, wheel_path = SOURCES
     units = {
         "bottom": {"bottom": am.load(bottom_path)["bottom_case_0"]},
-        "top": {"top": am.load(top_path)["top_curve_0" if curve else "top_case_0"]},
+        "top": {"top": am.load(top_path)["top_curve_0"]},
         "mb": {},
         "sensor": {},
     }

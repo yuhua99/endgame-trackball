@@ -5,10 +5,10 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 ## Layout
 - `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images, photos of an assembled stock bottom. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
-- New C: edit `PAIRS` in `shell/curve_hinges.py`. Run `uv run --project .agents/skills/am --with shapely shell/top_curve.py` to rebuild the fused `shell/top_curve.3mf` and the individual hinges and press plan in `shell/curve_flexures/`. Use `load(curve=True)` for figures and `tools/check_assembly.py --curve` for the matching shell, hinges and wheels.
-- `uv run --project .agents/skills/am wheel/wheel.py` builds both `wheel/wheel.3mf` for the working assembly and `wheel/wheel_curve.3mf` for new C. Their upper shafts are not interchangeable.
+- New C: edit `PAIRS` in `shell/curve_hinges.py`. Run `uv run --project .agents/skills/am --with shapely shell/top_curve.py` to rebuild the fused `shell/top_curve.3mf` and the individual hinges and press plan in `shell/curve_flexures/`.
+- `uv run --project .agents/skills/am wheel/wheel.py` builds `wheel/wheel_curve.3mf` from `wheel/wheel_base.3mf`.
 - `shell/top_blank.py` holds the shared outline, screw seats, plungers and openings that `top_curve.py` and `bottom_clean.py` import. Its own `shell/top_blank.3mf` is the earlier flat blank, kept as a record.
-- `shell/top_case.py` builds `shell/top_case.3mf` from `shell/top_case_base.3mf`. Edit `PAIRS` there for leaf layouts. Regenerate the shell and `shell/flexures/` together with `uv run --project .agents/skills/am --with shapely shell/top_case.py`. The pressed-hinge check reads `hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them).
+- The pressed-hinge check reads `shell/curve_flexures/hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them). The first-stage top, its hinges and wheel are in tag `intermediate-01`.
 - `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry or a PCB.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
