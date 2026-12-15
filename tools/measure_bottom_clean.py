@@ -55,7 +55,7 @@ def floor_features(part, centers):
 
 if __name__ == "__main__":
     units = load()
-    old = units["bottom"]["bottom"]
+    old = am.load("shell/bottom_case.3mf")["bottom_case_0"]
     new = am.load("shell/bottom_clean.3mf")["bottom_clean"]
     assert new.status().name == "NoError" and len(new.decompose()) == 1
     stock = am.load("ref/original/FDM_bottom.3mf")["FDM_bottom_0"]

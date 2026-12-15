@@ -4,13 +4,11 @@ import subprocess
 
 import am
 
-from assembly import load
-
 
 if __name__ == "__main__":
     out = Path("tmp/figures")
     out.mkdir(parents=True, exist_ok=True)
-    old = load()["bottom"]["bottom"]
+    old = am.load("shell/bottom_case.3mf")["bottom_case_0"]
     new = am.load("shell/bottom_clean.3mf")["bottom_clean"]
     rows = []
     for view, label, size in [("top", "內面・USB-C 朝上", 116),

@@ -15,7 +15,7 @@ def merge(ms):
     return Manifold.batch_boolean(list(ms), am.OpType.Add)
 
 
-SOURCES = ("shell/bottom_case.3mf", "shell/top_curve.3mf", "wheel/wheel_curve.3mf")
+SOURCES = ("shell/bottom_clean.3mf", "shell/top_curve.3mf", "wheel/wheel_curve.3mf")
 
 
 def load():
@@ -28,7 +28,7 @@ def load():
     """
     bottom_path, top_path, wheel_path = SOURCES
     units = {
-        "bottom": {"bottom": am.load(bottom_path)["bottom_case_0"]},
+        "bottom": {"bottom": am.load(bottom_path)["bottom_clean"]},
         "top": {"top": am.load(top_path)["top_curve_0"]},
         "mb": {},
         "sensor": {},
