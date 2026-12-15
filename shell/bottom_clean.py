@@ -1,4 +1,5 @@
 """Build the bottom shell with uv run --project .agents/skills/am shell/bottom_clean.py."""
+import sys
 from pathlib import Path
 
 import am
@@ -6,6 +7,10 @@ import numpy as np
 from am import CrossSection as Section, Manifold
 
 from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, along_y, box, cylinder, outline, pair, rect
+from assembly import ENCODERS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wheel"))
+from wheel import HUB_R, R_OUT, Z0
 
 FLOOR = -.2
 BASE = FLOOR - 2.2
@@ -65,6 +70,13 @@ SENSOR_CLEAR = .3
 SENSOR_SEAT_R, SENSOR_SEAT_RUN, SENSOR_SEAT_CHAMFER = 1.9, 5.4, .3
 SENSOR_PILOT = 3.5
 POCKET_BOTTOM, POCKET_MARGIN, POCKET_ROUND = -1.66, 1, 1
+
+ENCODER_FILE = Path(__file__).resolve().parents[1] / "ref/encoders_upgrade_3d.3mf"
+EC05E_AXIS = (14.638201, 3.698389)
+BOARD_HOLES = ((3.73, 2.57), (20.9, 6.15))
+BEARING_CLEAR, THRUST_R, THRUST_STEP = .1, 5, .3
+BRIDGE_HALF, SKIRT_CLEAR, ENCODER_CLEAR = 3.8, .3, .3
+BOARD_GAP, RIM_WIDTH, RIM_BLEND = .2, 1, 1
 
 
 def skin():
@@ -315,6 +327,46 @@ def sensor_mounts(case, btu):
     return case
 
 
+def encoder_board():
+    board, encoder, _ = am.load(ENCODER_FILE).values()
+    return board.project().hull(), board.bounding_box()[5], encoder.bounding_box()[5]
+
+
+def on_encoders(part):
+    return Manifold.batch_boolean([part.rotate([0, 0, turn]).translate([x, y, 0])
+                                   for (x, y), turn in ENCODERS.values()], am.OpType.Add)
+
+
+def bridge(board, encoder_top):
+    under = FLOOR+encoder_top+ENCODER_CLEAR
+    reach = R_OUT-SKIRT_CLEAR
+    _, y0, _, y1 = board.bounds()
+    band = rect(-BRIDGE_HALF, -reach, 2*BRIDGE_HALF, 2*reach) ^ Section.circle(reach, 360)
+    channel = rect(-reach, y0-BOARD_GAP, 2*reach, y1-y0+2*BOARD_GAP)
+    bore = Section.circle(HUB_R+BEARING_CLEAR, 360).extrude(Z0-FLOOR+.02).translate([0, 0, FLOOR-.01])
+    return (band.extrude(Z0-THRUST_STEP-FLOOR).translate([0, 0, FLOOR])
+            + Section.circle(THRUST_R, 360).extrude(Z0-under).translate([0, 0, under])
+            - channel.extrude(under-FLOOR+.01).translate([0, 0, FLOOR-.01]) - bore)
+
+
+def rims(board, board_top, cavity):
+    walls = rect(-2*HALF, -2*HALF, 4*HALF, 4*HALF) - cavity
+    end = rect(0, -REAR_R, REAR_R, 2*REAR_R) ^ Section.circle(REAR_R-WALL_THICKNESS/2, 360)
+    ring = board.offset(BOARD_GAP+RIM_WIDTH, am.JoinType.Round) ^ end
+    plans = []
+    for (x, y), turn in ENCODERS.values():
+        place = lambda section: section.rotate(turn).translate([x, y])
+        plan = (place(ring) + walls).offset(RIM_BLEND, am.JoinType.Round).offset(-RIM_BLEND, am.JoinType.Round)
+        plans.append(plan ^ place(end) - place(board.offset(BOARD_GAP, am.JoinType.Round)))
+    return Section.batch_boolean(plans, am.OpType.Add).extrude(board_top).translate([0, 0, FLOOR])
+
+
+def board_holes():
+    au, av = EC05E_AXIS
+    hole = trilobe().extrude(FLOOR-BASE+.02).translate([0, 0, BASE-.01])
+    return Manifold.batch_boolean([hole.translate([u-au, av-v, 0]) for u, v in BOARD_HOLES], am.OpType.Add)
+
+
 def battery_pocket(cavity):
     bottom = FLOOR-BATTERY_DEPTH
     rings = []
@@ -337,7 +389,10 @@ def shell():
     case = skin() - inside + tongue + supports() + btu
     case = case - screw_holes() - pair(wheel_window())
     case = case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
-    return sensor_mounts(case, btu)
+    case = sensor_mounts(case, btu)
+    board, board_top, encoder_top = encoder_board()
+    case = case + on_encoders(bridge(board, encoder_top)) + rims(board, board_top, cavity)
+    return case - on_encoders(board_holes())
 
 
 if __name__ == "__main__":
