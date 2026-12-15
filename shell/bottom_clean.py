@@ -77,6 +77,7 @@ BOARD_HOLES = ((3.73, 2.57), (20.9, 6.15))
 BEARING_CLEAR, THRUST_R, THRUST_STEP = .1, 5, .3
 BRIDGE_HALF, SKIRT_CLEAR, ENCODER_CLEAR = 3.8, .3, .3
 BOARD_GAP, RIM_WIDTH, RIM_BLEND = .2, 1, 1
+EDGE_CHAMFER, BAND_ROUND = .3, .5
 
 
 def skin():
@@ -222,11 +223,15 @@ def post(center, r):
     return profile.revolve(360).translate([*center, 0])
 
 
-def rail(x, y0, y1, top):
-    r, c = RAIL_WIDTH/2, RAIL_CHAMFER
-    plan = Section.batch_hull([Section.circle(r, 180).translate([x+r, y]) for y in (y0+r, y1-r)])
+def chamfered(plan, top, c):
     body = plan.extrude(top-c-FLOOR+.01).translate([0, 0, FLOOR-.01])
     return (body + plan.offset(-c, am.JoinType.Round).extrude(c).translate([0, 0, top-c])).hull()
+
+
+def rail(x, y0, y1, top):
+    r = RAIL_WIDTH/2
+    plan = Section.batch_hull([Section.circle(r, 180).translate([x+r, y]) for y in (y0+r, y1-r)])
+    return chamfered(plan, top, RAIL_CHAMFER)
 
 
 def battery_rim():
@@ -339,13 +344,16 @@ def on_encoders(part):
 def bridge(board, encoder_top):
     under = FLOOR+encoder_top+ENCODER_CLEAR
     reach = R_OUT-SKIRT_CLEAR
+    bore, c = HUB_R+BEARING_CLEAR, EDGE_CHAMFER
     _, y0, _, y1 = board.bounds()
     band = rect(-BRIDGE_HALF, -reach, 2*BRIDGE_HALF, 2*reach) ^ Section.circle(reach, 360)
+    band = band.offset(-BAND_ROUND, am.JoinType.Round).offset(BAND_ROUND, am.JoinType.Round)
+    ring = Section([[(bore, under), (THRUST_R, under), (THRUST_R, Z0-c), (THRUST_R-c, Z0),
+                     (bore+c, Z0), (bore, Z0-c)]]).revolve(360)
     channel = rect(-reach, y0-BOARD_GAP, 2*reach, y1-y0+2*BOARD_GAP)
-    bore = Section.circle(HUB_R+BEARING_CLEAR, 360).extrude(Z0-FLOOR+.02).translate([0, 0, FLOOR-.01])
-    return (band.extrude(Z0-THRUST_STEP-FLOOR).translate([0, 0, FLOOR])
-            + Section.circle(THRUST_R, 360).extrude(Z0-under).translate([0, 0, under])
-            - channel.extrude(under-FLOOR+.01).translate([0, 0, FLOOR-.01]) - bore)
+    return (chamfered(band, Z0-THRUST_STEP, c) + ring
+            - channel.extrude(under-FLOOR+.01).translate([0, 0, FLOOR-.01])
+            - Section.circle(bore, 360).extrude(Z0-FLOOR+.02).translate([0, 0, FLOOR-.01]))
 
 
 def rims(board, board_top, cavity):
