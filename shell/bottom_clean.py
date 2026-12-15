@@ -68,7 +68,7 @@ SENSOR_PARTS = 12
 SENSOR_HOLES = ((12.0207, 2.0758), (-12.0139, -2.0482))
 SENSOR_UNDER = -.8
 SENSOR_CLEAR = .3
-SENSOR_SEAT_R, SENSOR_SEAT_RUN, SENSOR_SEAT_CHAMFER = 1.9, 5.4, .3
+SENSOR_SEAT_R, SENSOR_SEAT_RUN, SENSOR_SEAT_CHAMFER = (2.5, 1.9), 5.4, .3
 SENSOR_PILOT = 3.5
 POCKET_BOTTOM, POCKET_ROUND = -1.66, 1
 
@@ -321,11 +321,11 @@ def sensor_pocket(cuts, world):
 
 
 def sensor_seats(world):
-    r, c, top = SENSOR_SEAT_R, SENSOR_SEAT_CHAMFER, SENSOR_UNDER
-    boss = Section([[(0, top-SENSOR_SEAT_RUN), (r, top-SENSOR_SEAT_RUN), (r, top-c),
-                     (r-c, top), (0, top)]]).revolve(360)
+    c, top = SENSOR_SEAT_CHAMFER, SENSOR_UNDER
     seats = []
-    for x, y in SENSOR_HOLES:
+    for (x, y), r in zip(sorted(SENSOR_HOLES, key=lambda hole: -world[2, :2] @ hole), SENSOR_SEAT_R):
+        boss = Section([[(0, top-SENSOR_SEAT_RUN), (r, top-SENSOR_SEAT_RUN), (r, top-c),
+                         (r-c, top), (0, top)]]).revolve(360)
         seat = boss.translate([x, y, 0]).transform(world)
         points = seat.to_mesh().vert_properties[:, :3]
         shadow = points.copy()
