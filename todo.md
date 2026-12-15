@@ -13,4 +13,4 @@ The user accepted these; reviewers leave them. Accepted assembly clashes are in 
 - Bottom shell, right side: the stock compartment block in front of the encoder board is shortened so the board can be fitted.
 - Front wall: the reset tongue is on the left only, at the switch; nothing mirrors it on the right (user: as the stock).
 - Encoder-board M2 screws: the outer pan head almost touches the FPC connector, at the stock hole position.
-- Clean bottom: where a motherboard post meets a BTU seat (front pair, rear), the post's C1 top chamfer runs into the seat's flat top and stops; left as is (user: fine under the board).
+- Clean bottom: where a motherboard post meets a BTU seat (front pair, rear), the post's top chamfer (`SEAT_CHAMFER`) runs into the seat's flat top and stops; left as is (user: fine under the board).
