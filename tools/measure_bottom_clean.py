@@ -1,4 +1,4 @@
-"""Compare the exported bottom shell with the working assembly, in mm."""
+"""Measure the exported bottom shell against the stock bottom and the assembly, in mm."""
 import sys
 from pathlib import Path
 
@@ -55,16 +55,15 @@ def floor_features(part, centers):
 
 if __name__ == "__main__":
     units = load()
-    old = am.load("shell/bottom_case.3mf")["bottom_case_0"]
     new = am.load("shell/bottom_clean.3mf")["bottom_clean"]
     assert new.status().name == "NoError" and len(new.decompose()) == 1
     stock = am.load("ref/original/FDM_bottom.3mf")["FDM_bottom_0"]
-    for label, part in [("stock", stock), ("current", old), ("clean", new)]:
+    for label, part in [("stock", stock), ("clean", new)]:
         print(label)
         stock_centers = ((30.38491, 35.25), (30, -40.2))
         floor_features(part, (FRONT_GROOVE, REAR_GROOVE) if label == "clean" else stock_centers)
     board = units["mb"]["mb"]
-    for label, part in [("stock", stock), ("current", old), ("clean", new)]:
+    for label, part in [("stock", stock), ("clean", new)]:
         for x, y in MB_HOLES:
             top = am.line(part, x=x+.01, y=y-2.3)[-1][1]
             spans = am.line(part, y=y+.01, z=10)
@@ -74,24 +73,17 @@ if __name__ == "__main__":
         print(label, "locators", np.round(walls, 3), "board", np.round(am.line(board, y=4.01, z=12.4), 3))
         print(label, "board gap", am.dist(part, board, 1))
     print("width, length, overall height, floor, left wall, right wall")
-    print("current", dimensions(old).round(4))
-    print("clean  ", dimensions(new).round(4))
-    for z in (-2.39, -2.35, -2, -1.5, .1, 1):
-        before = old.slice(z).hull()
-        after = new.slice(z).hull()
-        print(f"z={z}: outline added {(after-before).area():.4f} mm²,"
-              f" removed {(before-after).area():.4f} mm²")
+    print(dimensions(new).round(4))
     top = units["top"]["top"]
-    for label, part in [("current", old), ("clean", new)]:
-        print(label, "top overlap (mm³)", (part ^ top).volume())
-        lip = part.trim_by_plane([0, 0, 1], SPLIT+.01)
-        print(label, "above split to top (gap, overlap)", am.dist(lip, top, 1))
-        for side in ("L", "R"):
-            wheel = units[f"wheel{side}"][f"wheel{side}"]
-            print(label, side, "wheel (gap, overlap)", am.dist(part, wheel, 1))
+    print("top overlap (mm³)", (new ^ top).volume())
+    lip = new.trim_by_plane([0, 0, 1], SPLIT+.01)
+    print("above split to top (gap, overlap)", am.dist(lip, top, 1))
+    for side in ("L", "R"):
+        wheel = units[f"wheel{side}"][f"wheel{side}"]
+        print(side, "wheel (gap, overlap)", am.dist(new, wheel, 1))
     for unit in ("mb", "sensor", "encL", "encR"):
         for name, part in units[unit].items():
             overlap = (new ^ part).volume()
             if overlap > 1e-6:
-                print(name, "overlap mm³ current, clean", (old ^ part).volume(), overlap)
+                print(name, "overlap mm³", overlap)
     am.dfm(new)

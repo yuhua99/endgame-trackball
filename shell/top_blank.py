@@ -1,4 +1,4 @@
-"""Flat button-design blank. Run with uv run --project .agents/skills/am shell/top_blank.py."""
+"""Shared shell geometry: outline, screw seats, plungers and openings imported by top_curve.py and bottom_clean.py."""
 import sys
 from pathlib import Path
 
@@ -11,7 +11,6 @@ sys.path.insert(0, str(SHELL.parent / "tools"))
 from assembly import ENCODERS
 
 TOP, THICKNESS, SPLIT = 20.3, 2.0, 7.3
-CEILING = TOP - THICKNESS
 FRONT, FRONT_R = 48.25, 15
 AX, AY = ENCODERS["R"][0]
 REAR_R = 13.22
@@ -52,24 +51,6 @@ def outline(inset):
         for x, y, r in [(AX, AY, REAR_R), (HALF-FRONT_R, FRONT-FRONT_R, FRONT_R)]
         for s in (-1, 1)
     ])
-
-
-def rear_lip_clearance():
-    return along_y(rect(-26, 0, 52, 9.3), -52.25, -46)
-
-
-def outside():
-    radius = 1.6
-    levels = [(.6, SPLIT), (0, SPLIT+.6)]
-    levels.extend((radius*(1-np.cos(a)), TOP-radius+radius*np.sin(a))
-                  for a in np.linspace(0, np.pi/2, 25))
-    layers = []
-    for inset, z in levels:
-        edge = outline(inset).to_polygons()[0]
-        layers.append(np.c_[edge, np.full(len(edge), z)])
-    skin = Manifold.hull_points(np.vstack(layers))
-    inner = outline(WALL).extrude(CEILING)
-    return skin - inner - rear_lip_clearance()
 
 
 def usb_opening():
@@ -136,24 +117,3 @@ def screw_seats(top, foot_top=None):
 
 def plungers(top):
     return Manifold.batch_boolean([cylinder(x, y, 1.25, 16.5, top) for x, y in PLUNGERS], am.OpType.Add)
-
-
-def ball_ring():
-    wall = cylinder(0, -6.9, 27.55, 16.8, CEILING+.2)
-    profile = [(0, 16), (26.065, 16), (26.065, 16.8), (26.39, 18),
-               (26.62, 19), (26.91, TOP), (26.91, TOP+1), (0, TOP+1)]
-    return wall, Section([profile]).revolve(480).translate([0, -6.9, 0])
-
-
-def blank():
-    shell = reset(outside() - usb_opening() - pair(wheel_opening()))
-    bearing = cylinder(AX, AY, 4.1, 15.3, CEILING+.5) - cylinder(AX, AY, 2.6, 15, 17.2)
-    ring, bore = ball_ring()
-    return Manifold.batch_boolean([shell, screw_seats(CEILING+.5, 9.3), pair(bearing),
-                                    ring, plungers(CEILING+.5)], am.OpType.Add) - bore
-
-
-if __name__ == "__main__":
-    case = blank()
-    assert case.status().name == "NoError" and len(case.decompose()) == 1
-    am.export({"blank": case}, SHELL / "top_blank.3mf")

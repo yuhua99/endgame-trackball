@@ -7,7 +7,7 @@ Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
 - New C: edit `PAIRS` in `shell/curve_hinges.py`. Run `uv run --project .agents/skills/am --with shapely shell/top_curve.py` to rebuild the fused `shell/top_curve.3mf` and the individual hinges and press plan in `shell/curve_flexures/`.
 - `uv run --project .agents/skills/am wheel/wheel.py` builds `wheel/wheel_curve.3mf` from `wheel/wheel_base.3mf`.
-- `shell/top_blank.py` holds the shared outline, screw seats, plungers and openings that `top_curve.py` and `bottom_clean.py` import. Its own `shell/top_blank.3mf` is the earlier flat blank, kept as a record.
+- `shell/top_blank.py` holds the shared outline, screw seats, plungers and openings that `top_curve.py` and `bottom_clean.py` import.
 - The pressed-hinge check reads `shell/curve_flexures/hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them). The first-stage top, its hinges and wheel are in tag `intermediate-01`.
 - `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry or a PCB.
