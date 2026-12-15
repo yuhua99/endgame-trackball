@@ -19,6 +19,7 @@ WALL_THICKNESS = WALL + FIT + LIP
 FRONT_SCREW = (38.75, 39.8)
 REAR_SCREW = (16.91, -48.9)
 FRONT_SEAT_R = 3.2
+SEAT_FILLET = 1.5
 REAR_POST_R = 3.5
 WINDOW_Z = 2.9
 WINDOW_RUN = 5.9552
@@ -38,7 +39,6 @@ BTU_RIMS = (31.04, 31.04, 31.74)
 BTU_ENDS = (40.8, 40.8, 39.7)
 BTU_BORE, BTU_OUTER = 6.41, 7.75
 BTU_EDGE, BTU_CORNER = .4, .6
-FLANGE_TOP, FLANGE_WIDTH = .8, 1.8
 FRONT_GROOVE = (32, 32)
 REAR_GROOVE = (30, -40.2)
 GROOVE_R, GROOVE_WIDTH = 6.3, .6
@@ -56,6 +56,15 @@ LOCATORS = (-34.5, 32.7)
 LOCATOR_Y = (-2, 10)
 LOCATOR_TOP = 13.958
 LOCATOR_WIDTH, LOCATOR_CHAMFER = 2, .5
+
+SENSOR_FILE = Path(__file__).resolve().parents[1] / "ref/paw3395_sensor_boards_3d.3mf"
+SENSOR_PARTS = 12
+SENSOR_HOLES = ((12.0207, 2.0758), (-12.0139, -2.0482))
+SENSOR_UNDER = -.8
+SENSOR_CLEAR = .3
+SENSOR_SEAT_R, SENSOR_SEAT_RUN, SENSOR_SEAT_CHAMFER = 1.9, 5.4, .3
+SENSOR_PILOT = 3.5
+POCKET_BOTTOM, POCKET_MARGIN, POCKET_ROUND = -1.66, 1, 1
 
 
 def skin():
@@ -77,7 +86,7 @@ def seats(center, radius):
 
 def front_profile(inset):
     corner = np.array([HALF-FRONT_R, FRONT-FRONT_R])
-    fillet = 1.5
+    fillet = SEAT_FILLET
     radius = FRONT_R-WALL-FIT
     seat = FRONT_SEAT_R+FIT
     delta = FRONT_SCREW-corner
@@ -116,7 +125,9 @@ def wall_profiles():
     cavity = cavity.offset(-.8).offset(.8) ^ lower
 
     sides = rect(-HALF, AY+9.85, 2*HALF, 2*HALF)
-    half_run = REAR_SCREW[0]-REAR_POST_R
+    x, y = REAR_SCREW
+    edge = rear+WALL+FIT
+    half_run = x-np.sqrt((REAR_POST_R+FIT+SEAT_FILLET)**2-(edge+SEAT_FILLET-y)**2)
     back = rect(-half_run, rear, 2*half_run, WALL_THICKNESS+1)
     lip = (outline(WALL+FIT) - inside) ^ (sides + back)
     end_round = LIP/2-.01
@@ -157,7 +168,7 @@ def on_btu_axis(part, angle):
 def floor_openings():
     r, c = OPENING_R, OPENING_BEVEL
     opening = Section([[(0, BASE-.01), (r+c+.01, BASE-.01), (r, BASE+c),
-                        (r, FLANGE_TOP+.01), (0, FLANGE_TOP+.01)]]).revolve(360)
+                        (r, FLOOR+.01), (0, FLOOR+.01)]]).revolve(360)
     cuts = opening.translate([0, BALL_Y, 0])
     tilt = np.radians(BTU_TILT)
     reach = CHANNEL_R*np.sin(tilt)+.01
@@ -183,16 +194,6 @@ def btu_seats():
         seats.append(Manifold.hull_points(np.vstack([points, shadow])))
     inside = outline(0).extrude(MB_SEAT-BASE).translate([0, 0, BASE])
     return (Manifold.batch_boolean(seats, am.OpType.Add) ^ inside) - battery_rim()
-
-
-def flange():
-    r, w, top = OPENING_R, FLANGE_WIDTH, FLANGE_TOP
-    rise = top-FLOOR
-    profile = Section([[(r, FLOOR-.01), (r+w+rise, FLOOR-.01), (r+w, top), (r, top)]])
-    ring = profile.revolve(360, 180).rotate([0, 0, 180])
-    end = Section([[(0, FLOOR-.01), (w/2+rise, FLOOR-.01), (w/2, top), (0, top)]]).revolve(360)
-    ends = end.translate([r+w/2, 0, 0]) + end.translate([-r-w/2, 0, 0])
-    return (ring + ends).translate([0, BALL_Y, 0])
 
 
 def grooves():
@@ -230,16 +231,88 @@ def supports():
     return Manifold.batch_boolean([posts] + [locator(x) for x in LOCATORS], am.OpType.Add)
 
 
-def pilots():
+def trilobe():
     lobe = Section.circle(.6, 180)
     hole = Section.circle(1.1, 180) - Section.batch_boolean([
         lobe.translate([1.3*np.cos(a), 1.3*np.sin(a)]) for a in np.radians([180, 60, -60])], am.OpType.Add)
-    hole = hole.offset(-.35, am.JoinType.Round).offset(.35, am.JoinType.Round)
+    return hole.offset(-.35, am.JoinType.Round).offset(.35, am.JoinType.Round)
+
+
+def pilots():
     bottom = MB_SEAT-PILOT_DEPTH
-    bore = hole.extrude(PILOT_DEPTH+.01).translate([0, 0, bottom])
+    bore = trilobe().extrude(PILOT_DEPTH+.01).translate([0, 0, bottom])
     chamfer = Section([[(0, 11.2), (1.3, 11.2), (1.71, MB_SEAT+.01), (0, MB_SEAT+.01)]]).revolve(360)
     return Manifold.batch_boolean([(bore+chamfer).translate([x, y, 0]) for x, y in MB_HOLES],
                                   am.OpType.Add)
+
+
+def sensor_units():
+    loaded = am.load(SENSOR_FILE)
+    parts = [loaded[k] for k in sorted(loaded, key=lambda k: int(k.rsplit("_", 1)[1]))]
+    for side in (parts[:SENSOR_PARTS], parts[SENSOR_PARTS:]):
+        v = side[0].to_mesh().vert_properties[:, :3].astype(float)
+        c = v.mean(0)
+        vec = np.linalg.eigh(np.cov((v-c).T))[1]
+        n = vec[:, 0]*np.sign(vec[2, 0])
+        rot = np.array([vec[:, 2], np.cross(n, vec[:, 2]), n])
+        yield side, np.c_[rot.T, c]
+
+
+def sensor_keepout(side, world):
+    clear = Manifold.sphere(SENSOR_CLEAR, 24)
+    local = np.linalg.inv(np.vstack([world, [0, 0, 0, 1]]))[:3]
+    board = side[0].transform(local)
+    z0, z1 = board.bounding_box()[2::3]
+    outline = board.project().offset(SENSOR_CLEAR, am.JoinType.Miter)
+    slot = outline.extrude(z1-z0+2*SENSOR_CLEAR).translate([0, 0, z0-SENSOR_CLEAR])
+    cuts = [slot.transform(world)] + [part.hull().minkowski_sum(clear) for part in side[1:]]
+    keepout = Manifold.batch_boolean(cuts, am.OpType.Add)
+    return keepout ^ box(-HALF, HALF, -2*HALF, 2*HALF, POCKET_BOTTOM, 40)
+
+
+def sensor_pocket(keepout, seats, btu, world):
+    slab = box(-HALF, HALF, -2*HALF, 2*HALF, POCKET_BOTTOM, FLOOR+.01)
+    dx, dy = np.cross([0, 0, 1], world[:, 2])[:2]
+    angle = np.degrees(np.arctan2(dy, dx))
+    low, high = sorted(seats.decompose(), key=lambda seat: seat.bounding_box()[5])
+    flat = lambda part: part.project().rotate(-angle)
+    near = flat(keepout ^ slab) + flat(low).offset(POCKET_MARGIN, am.JoinType.Round)
+    x0, y0, x1, _ = near.bounds()
+    y1 = flat(high).bounds()[1]-POCKET_MARGIN
+    reach = rect(x0-POCKET_MARGIN, y0, x1-x0+2*POCKET_MARGIN, y1-y0)
+    x0, _, x1, _ = (near + (flat(btu ^ slab) ^ reach)).bounds()
+    r = POCKET_ROUND
+    plan = rect(x0, y0, x1-x0, y1-y0).offset(-r, am.JoinType.Round).offset(r, am.JoinType.Round)
+    return plan.rotate(angle).extrude(FLOOR-POCKET_BOTTOM+.02).translate([0, 0, POCKET_BOTTOM])
+
+
+def sensor_seats(world):
+    r, c, top = SENSOR_SEAT_R, SENSOR_SEAT_CHAMFER, SENSOR_UNDER
+    boss = Section([[(0, top-SENSOR_SEAT_RUN), (r, top-SENSOR_SEAT_RUN), (r, top-c),
+                     (r-c, top), (0, top)]]).revolve(360)
+    seats = []
+    for x, y in SENSOR_HOLES:
+        seat = boss.translate([x, y, 0]).transform(world)
+        points = seat.to_mesh().vert_properties[:, :3]
+        shadow = points.copy()
+        shadow[:, 2] = BASE
+        seats.append(Manifold.hull_points(np.vstack([points, shadow])))
+    return Manifold.batch_boolean(seats, am.OpType.Add) ^ box(-HALF, HALF, -2*HALF, 2*HALF, BASE, MB_SEAT)
+
+
+def sensor_pilots(world):
+    bore = trilobe().extrude(SENSOR_PILOT+.01).translate([0, 0, SENSOR_UNDER-SENSOR_PILOT])
+    return Manifold.batch_boolean([bore.translate([x, y, 0]) for x, y in SENSOR_HOLES],
+                                  am.OpType.Add).transform(world)
+
+
+def sensor_mounts(case, btu):
+    for side, world in sensor_units():
+        seats = sensor_seats(world)
+        keepout = sensor_keepout(side, world) - seats
+        pocket = sensor_pocket(keepout, seats, btu, world) - btu - seats
+        case = case - keepout - pocket + seats - sensor_pilots(world)
+    return case
 
 
 def battery_pocket(cavity):
@@ -260,9 +333,11 @@ def shell():
     cavity, lip = wall_profiles()
     inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
     tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
-    case = skin() - inside + tongue + supports() + btu_seats() + flange()
+    btu = btu_seats()
+    case = skin() - inside + tongue + supports() + btu
     case = case - screw_holes() - pair(wheel_window())
-    return case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
+    case = case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
+    return sensor_mounts(case, btu)
 
 
 if __name__ == "__main__":
