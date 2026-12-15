@@ -31,7 +31,14 @@ OPENING_R, OPENING_BEVEL = 14, .8
 BTU_TILT = 50
 BTU_FRONT = 450/11
 BTU_ANGLES = (BTU_FRONT, 180-BTU_FRONT, -90)
-CHANNEL_R, CHANNEL_TOP = 1.5, 38.65
+CHANNEL_R = 1.5
+CHANNEL_CHAMFER = .3
+BTU_FLOORS = (38.05, 38.05, 37.6)
+BTU_RIMS = (31.04, 31.04, 31.74)
+BTU_ENDS = (40.8, 40.8, 39.7)
+BTU_BORE, BTU_OUTER = 6.41, 7.75
+BTU_EDGE, BTU_CORNER = .4, .6
+FLANGE_TOP, FLANGE_WIDTH = .8, 1.8
 FRONT_GROOVE = (32, 32)
 REAR_GROOVE = (30, -40.2)
 GROOVE_R, GROOVE_WIDTH = 6.3, .6
@@ -150,14 +157,42 @@ def on_btu_axis(part, angle):
 def floor_openings():
     r, c = OPENING_R, OPENING_BEVEL
     opening = Section([[(0, BASE-.01), (r+c+.01, BASE-.01), (r, BASE+c),
-                        (r, FLOOR+.01), (0, FLOOR+.01)]]).revolve(360)
+                        (r, FLANGE_TOP+.01), (0, FLANGE_TOP+.01)]]).revolve(360)
     cuts = opening.translate([0, BALL_Y, 0])
     tilt = np.radians(BTU_TILT)
     reach = CHANNEL_R*np.sin(tilt)+.01
-    channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt), -CHANNEL_TOP)
-    for angle in BTU_ANGLES:
-        cuts += on_btu_axis(channel, angle)
+    for angle, floor, rim in zip(BTU_ANGLES, BTU_FLOORS, BTU_RIMS):
+        e, k, h = BTU_EDGE, BTU_CORNER, CHANNEL_CHAMFER
+        channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt), -floor)
+        cup = Section([[(0, -floor-h), (CHANNEL_R, -floor-h), (CHANNEL_R+h, -floor),
+                        (BTU_BORE-k, -floor), (BTU_BORE, -floor+k), (BTU_BORE, -rim-e),
+                        (BTU_BORE+e+.01, -rim+.01), (0, -rim+.01)]]).revolve(360)
+        cuts += on_btu_axis(channel + cup, angle)
     return cuts
+
+
+def btu_seats():
+    e = BTU_EDGE
+    seats = []
+    for angle, rim, end in zip(BTU_ANGLES, BTU_RIMS, BTU_ENDS):
+        body = Section([[(0, -end), (BTU_OUTER, -end), (BTU_OUTER, -rim-e),
+                         (BTU_OUTER-e, -rim), (0, -rim)]]).revolve(360)
+        points = on_btu_axis(body, angle).to_mesh().vert_properties[:, :3]
+        shadow = points.copy()
+        shadow[:, 2] = BASE
+        seats.append(Manifold.hull_points(np.vstack([points, shadow])))
+    inside = outline(0).extrude(MB_SEAT-BASE).translate([0, 0, BASE])
+    return (Manifold.batch_boolean(seats, am.OpType.Add) ^ inside) - battery_rim()
+
+
+def flange():
+    r, w, top = OPENING_R, FLANGE_WIDTH, FLANGE_TOP
+    rise = top-FLOOR
+    profile = Section([[(r, FLOOR-.01), (r+w+rise, FLOOR-.01), (r+w, top), (r, top)]])
+    ring = profile.revolve(360, 180).rotate([0, 0, 180])
+    end = Section([[(0, FLOOR-.01), (w/2+rise, FLOOR-.01), (w/2, top), (0, top)]]).revolve(360)
+    ends = end.translate([r+w/2, 0, 0]) + end.translate([-r-w/2, 0, 0])
+    return (ring + ends).translate([0, BALL_Y, 0])
 
 
 def grooves():
@@ -183,11 +218,15 @@ def locator(x):
     return along_y(profile, y0, y1) ^ plan.extrude(LOCATOR_TOP-FLOOR+1).translate([0, 0, FLOOR-.5])
 
 
-def supports():
-    posts = [post(center, MB_POST_R) for center in (*MB_HOLES, MB_CORNER)]
+def battery_rim():
     grow = BATTERY_ROUND+BATTERY_DEPTH
     rim = rect(-BATTERY_HALF_RUN-grow, BATTERY_REAR-grow, 2*(BATTERY_HALF_RUN+grow), BATTERY_RUN+2*grow)
-    posts = Manifold.batch_boolean(posts, am.OpType.Add) - rim.extrude(MB_SEAT+1).translate([0, 0, FLOOR-.5])
+    return rim.extrude(MB_SEAT+1).translate([0, 0, FLOOR-.5])
+
+
+def supports():
+    posts = [post(center, MB_POST_R) for center in (*MB_HOLES, MB_CORNER)]
+    posts = Manifold.batch_boolean(posts, am.OpType.Add) - battery_rim()
     return Manifold.batch_boolean([posts] + [locator(x) for x in LOCATORS], am.OpType.Add)
 
 
@@ -221,7 +260,8 @@ def shell():
     cavity, lip = wall_profiles()
     inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
     tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
-    case = (skin() - inside + tongue + supports()) - screw_holes() - pair(wheel_window())
+    case = skin() - inside + tongue + supports() + btu_seats() + flange()
+    case = case - screw_holes() - pair(wheel_window())
     return case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
 
 

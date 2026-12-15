@@ -11,14 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shell"))
 from bottom_clean import BASE, FRONT_GROOVE, MB_HOLES, REAR_GROOVE
 from top_blank import SPLIT
 
-FLOOR_X, SECTION_Y = 34.1, 20.1
+FLOOR_X, FLOOR_Y, SECTION_Y = 37, 0, 20.1
 WALL_Z = 2.1
 
 
 def dimensions(part):
     x0, y0, z0, x1, y1, z1 = part.bounding_box()
-    floor, = am.line(part, x=FLOOR_X, y=SECTION_Y)
-    left, right = am.line(part, y=SECTION_Y, z=WALL_Z)
+    floor, = am.line(part, x=FLOOR_X, y=FLOOR_Y)
+    spans = am.line(part, y=SECTION_Y, z=WALL_Z)
+    left, right = spans[0], spans[-1]
     return np.array([x1-x0, y1-y0, z1-z0, floor[1]-floor[0],
                      left[1]-left[0], right[1]-right[0]])
 
