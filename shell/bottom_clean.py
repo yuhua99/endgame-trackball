@@ -6,7 +6,7 @@ import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, along_y, box, cylinder, outline, pair, rect
+from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, box, cylinder, outline, pair, rect
 from assembly import ENCODERS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wheel"))
@@ -57,10 +57,10 @@ MB_POST_R = 3.75
 MB_CORNER = (30.15, 40.0)
 SEAT_CHAMFER = 1
 PILOT_DEPTH = 3
-LOCATORS = (-34.5, 32.7)
-LOCATOR_Y = (-2, 10)
-LOCATOR_TOP = 13.958
-LOCATOR_WIDTH, LOCATOR_CHAMFER = 2, .5
+MB_HALF, MB_INNER = 32.5, 26.1
+RAIL_WIDTH, RAIL_CHAMFER = 3, .5
+LOCATOR_GAP, LOCATOR_Y, LOCATOR_TOP = .1, (-8, 10), 13.958
+GUARD_Y = (-8, 4)
 
 SENSOR_FILE = Path(__file__).resolve().parents[1] / "ref/paw3395_sensor_boards_3d.3mf"
 SENSOR_PARTS = 12
@@ -222,13 +222,11 @@ def post(center, r):
     return profile.revolve(360).translate([*center, 0])
 
 
-def locator(x):
-    w, c = LOCATOR_WIDTH, LOCATOR_CHAMFER
-    profile = Section([[(x, FLOOR-.01), (x+w, FLOOR-.01), (x+w, LOCATOR_TOP-c),
-                        (x+w-c, LOCATOR_TOP), (x+c, LOCATOR_TOP), (x, LOCATOR_TOP-c)]])
-    y0, y1 = LOCATOR_Y
-    plan = rect(x, y0, w, y1-y0).offset(-.5).offset(.5)
-    return along_y(profile, y0, y1) ^ plan.extrude(LOCATOR_TOP-FLOOR+1).translate([0, 0, FLOOR-.5])
+def rail(x, y0, y1, top):
+    r, c = RAIL_WIDTH/2, RAIL_CHAMFER
+    plan = Section.batch_hull([Section.circle(r, 180).translate([x+r, y]) for y in (y0+r, y1-r)])
+    body = plan.extrude(top-c-FLOOR+.01).translate([0, 0, FLOOR-.01])
+    return (body + plan.offset(-c, am.JoinType.Round).extrude(c).translate([0, 0, top-c])).hull()
 
 
 def battery_rim():
@@ -240,7 +238,8 @@ def battery_rim():
 def supports():
     posts = [post(center, MB_POST_R) for center in (*MB_HOLES, MB_CORNER)]
     posts = Manifold.batch_boolean(posts, am.OpType.Add) - battery_rim()
-    return Manifold.batch_boolean([posts] + [locator(x) for x in LOCATORS], am.OpType.Add)
+    rails = rail(MB_HALF+LOCATOR_GAP, *LOCATOR_Y, LOCATOR_TOP) + rail(MB_INNER, *GUARD_Y, MB_SEAT)
+    return posts + pair(rails)
 
 
 def trilobe():
