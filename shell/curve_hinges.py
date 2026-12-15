@@ -31,7 +31,8 @@ def outline(frame, root, axis, length, start, radius=0):
     tangent = start
     if radius:
         path = sh.LineString([high + normal*radius + axis*t for t in (start, length)])
-        center = np.array(path.difference(frame.buffer(radius, quad_segs=64)).coords[0])
+        clear = sh.get_parts(path.difference(frame.buffer(radius, quad_segs=64)))
+        center = min((np.array(part.coords[0]) for part in clear), key=lambda p: p @ axis)
         contact = np.array(sh.shortest_line(sh.Point(center), frame).coords[-1])
         tangent = (center - root) @ axis
         v = contact - center

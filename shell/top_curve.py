@@ -25,6 +25,16 @@ GAP = 0.5
 HALF_DIVIDER = 0.75 + GAP
 KEY_RADIUS = 28.966  # Before corner smoothing; the finished ring is narrower.
 TIP_SUM = 40.25 - 49.6
+STOP_TRAVEL = .7
+# Right-side key-edge points (x, y, outward normal) of the overtravel tabs, three around each plunger.
+STOPS = [
+    (24.31, 20.24, .89, -.46), (1.27, 25.33, -1, -.04), (18.19, 15.64, -.55, -.83),
+    (27.76, 21.63, -.91, .41), (24.88, 7.81, -.86, -.51), (36.33, -5.65, 0, -1),
+    (32.30, -8.17, -.04, 1), (22.68, -28.67, -.79, -.61), (31.95, -44.18, -.90, -.43),
+    (27.02, -37.63, .85, .53), (20.34, -30.22, .54, .84), (1.32, -46.98, -.99, -.11),
+]
+# Tabs under the low outer key corners, with how far the cavity ceiling drops around them to carry them.
+CORNER_STOPS = [((40.92, -44.53, .89, -.45), 1.05), ((38.33, 38.19, .57, .82), .6)]
 
 
 def bezier(points, count=101):
@@ -162,6 +172,8 @@ def cavity():
     z = BASE + (16.86-BASE)*(switches+front)
     z += (18.48-BASE)*smoothstep((y-28)/13)*smoothstep((12-a)/5)
     z -= 1.42*smoothstep((-y-44)/9)
+    for (cx, cy, *_), drop in CORNER_STOPS:
+        z -= drop*smoothstep((3.5-np.hypot(a-cx, y-cy))/2)
 
     vertices = np.c_[x.ravel(), y.ravel(), z.ravel()]
     count, stride = len(vertices), x.shape[1]
@@ -187,6 +199,15 @@ def underside(v):
     return np.c_[x, y, z+lift*mask]
 
 
+def stops(inner, openings):
+    """Frame tabs 1 mm under the key edges, STOP_TRAVEL below the key backs; beyond the key slots they rise
+    into the frame."""
+    tabs = [rect(-1, -1, 2, 2).rotate(np.degrees(np.arctan2(ny, nx))).translate([x, y])
+            for x, y, nx, ny in STOPS + [stop for stop, _ in CORNER_STOPS]]
+    prism = Section.batch_boolean(tabs, am.OpType.Add).extrude(12).translate([0, 0, 13])
+    return pair(prism ^ (inner.translate([0, 0, -STOP_TRAVEL]) + (inner - openings)))
+
+
 def components():
     top = roof()
     inner = top.translate([0, 0, -THICKNESS]).warp_batch(underside)
@@ -195,8 +216,9 @@ def components():
     pads = keys()
     openings = pads.offset(GAP, JoinType.Round).extrude(12).translate([0, 0, 13])
     buttons = ((top - inner) ^ pads.extrude(12).translate([0, 0, 13])) + plungers(TOP)
-    skin = reset(top - cavity() - usb_opening() - pair(wheel_opening()))
-    skin = skin - bore - openings
+    hollow = cavity()
+    skin = reset(top - hollow - usb_opening() - pair(wheel_opening()))
+    skin = skin - bore - openings + (stops(inner, openings) - hollow - bore)
     frame = skin - pair(cylinder(AX, AY, BORE_R, 15, 17.95)) + bearings() + screw_seats(13, 13)
     return {"Frame": frame, "Keys": buttons}
 

@@ -5,7 +5,7 @@ Open work. Finished items, with the user's decisions, are in `docs/log.md`.
 - Before ordering the top shell, check the remaining DFM warnings for thin walls, sharp edges and powder removal. Recheck the inherited narrow gaps directly; a clean sample does not rule them out. The assembly check models guided travel, not off-centre force or fatigue life.
 
 
-- New C before ordering: check the 0.7 leaf-thickness and 0.5 key-slot DFM warnings and wheel powder removal. Do not add overtravel stops without confirmation.
+- New C before ordering: check the 0.7 leaf-thickness and 0.5 key-slot DFM warnings and wheel powder removal.
 
 ## Accepted exceptions
 
