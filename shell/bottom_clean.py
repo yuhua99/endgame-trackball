@@ -44,7 +44,7 @@ BTU_RIMS = (31.04, 31.04, 31.74)
 BTU_ENDS = (40.8, 40.8, 39.7)
 BTU_BORE, BTU_OUTER = 6.41, 7.75
 BTU_EDGE, BTU_CORNER = .4, .6
-BTU_RELIEF = (75, 147, 37, 33.1)
+BTU_RELIEF = (75, 147, .5)
 FRONT_GROOVE = (32, 32)
 REAR_GROOVE = (30, -40.2)
 GROOVE_R, GROOVE_WIDTH = 6.3, .6
@@ -197,11 +197,17 @@ def floor_openings():
 
 
 def btu_relief():
-    a0, a1, low, high = BTU_RELIEF
+    a0, a1, margin = BTU_RELIEF
+    side, world = max(sensor_units(), key=lambda unit: unit[1][0, 3])
+    local = np.linalg.inv(np.vstack([world, [0, 0, 0, 1]]))[:3]
+    z0, z1 = side[0].transform(local).bounding_box()[2::3]
     reach = 2.5*BTU_OUTER
     arc = np.radians(np.arange(a0, a1+1))
     fan = Section([[(0, 0)] + [(reach*np.cos(a), reach*np.sin(a)) for a in arc]])
-    return on_btu_axis(fan.extrude(low-high).translate([0, 0, -low]), BTU_ANGLES[2])
+    sector = on_btu_axis(fan.extrude(2*HALF).translate([0, 0, -2*HALF]), BTU_ANGLES[2])
+    band = Manifold.cube([4*HALF, 4*HALF, z1-z0+2*(SENSOR_CLEAR+margin)], center=True)
+    floor = on_btu_axis(cylinder(0, 0, BTU_BORE, -BTU_ENDS[2], -BTU_FLOORS[2]), BTU_ANGLES[2])
+    return (sector ^ band.translate([0, 0, (z0+z1)/2]).transform(world)) - floor
 
 
 def btu_seats():
