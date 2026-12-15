@@ -39,9 +39,7 @@ BTU_FRONT = 450/11
 BTU_ANGLES = (BTU_FRONT, 180-BTU_FRONT, -90)
 CHANNEL_R = 1.5
 CHANNEL_CHAMFER = .3
-BTU_FLOORS = (38.05, 38.05, 37.6)
-BTU_RIMS = (31.04, 31.04, 31.74)
-BTU_ENDS = (40.8, 40.8, 39.7)
+BTU_FLOOR, BTU_RIM, BTU_END = 38.05, 31.04, 40.8
 BTU_BORE, BTU_OUTER = 6.41, 7.75
 BTU_EDGE, BTU_CORNER = .4, .6
 BTU_RELIEF = (75, 147, .5)
@@ -186,12 +184,13 @@ def floor_openings():
     cuts = opening.translate([0, BALL_Y, 0])
     tilt = np.radians(BTU_TILT)
     reach = CHANNEL_R*np.sin(tilt)+.01
-    for angle, floor, rim in zip(BTU_ANGLES, BTU_FLOORS, BTU_RIMS):
-        e, k, h = BTU_EDGE, BTU_CORNER, CHANNEL_CHAMFER
-        channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt), -floor)
-        cup = Section([[(0, -floor-h), (CHANNEL_R, -floor-h), (CHANNEL_R+h, -floor),
-                        (BTU_BORE-k, -floor), (BTU_BORE, -floor+k), (BTU_BORE, -rim-e),
-                        (BTU_BORE+e+.01, -rim+.01), (0, -rim+.01)]]).revolve(360)
+    floor, rim = BTU_FLOOR, BTU_RIM
+    e, k, h = BTU_EDGE, BTU_CORNER, CHANNEL_CHAMFER
+    channel = cylinder(0, 0, CHANNEL_R, (BASE-BALL_Z-reach)/np.cos(tilt), -floor)
+    cup = Section([[(0, -floor-h), (CHANNEL_R, -floor-h), (CHANNEL_R+h, -floor),
+                    (BTU_BORE-k, -floor), (BTU_BORE, -floor+k), (BTU_BORE, -rim-e),
+                    (BTU_BORE+e+.01, -rim+.01), (0, -rim+.01)]]).revolve(360)
+    for angle in BTU_ANGLES:
         cuts += on_btu_axis(channel + cup, angle)
     return cuts
 
@@ -206,16 +205,17 @@ def btu_relief():
     fan = Section([[(0, 0)] + [(reach*np.cos(a), reach*np.sin(a)) for a in arc]])
     sector = on_btu_axis(fan.extrude(2*HALF).translate([0, 0, -2*HALF]), BTU_ANGLES[2])
     band = Manifold.cube([4*HALF, 4*HALF, z1-z0+2*(SENSOR_CLEAR+margin)], center=True)
-    floor = on_btu_axis(cylinder(0, 0, BTU_BORE, -BTU_ENDS[2], -BTU_FLOORS[2]), BTU_ANGLES[2])
+    floor = on_btu_axis(cylinder(0, 0, BTU_BORE, -BTU_END, -BTU_FLOOR), BTU_ANGLES[2])
     return (sector ^ band.translate([0, 0, (z0+z1)/2]).transform(world)) - floor
 
 
 def btu_seats():
     e = BTU_EDGE
     seats = []
-    for angle, rim, end in zip(BTU_ANGLES, BTU_RIMS, BTU_ENDS):
-        body = Section([[(0, -end), (BTU_OUTER, -end), (BTU_OUTER, -rim-e),
-                         (BTU_OUTER-e, -rim), (0, -rim)]]).revolve(360)
+    rim, end = BTU_RIM, BTU_END
+    body = Section([[(0, -end), (BTU_OUTER, -end), (BTU_OUTER, -rim-e),
+                     (BTU_OUTER-e, -rim), (0, -rim)]]).revolve(360)
+    for angle in BTU_ANGLES:
         points = on_btu_axis(body, angle).to_mesh().vert_properties[:, :3]
         shadow = points.copy()
         shadow[:, 2] = BASE
