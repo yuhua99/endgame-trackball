@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wheel"))
 from wheel import HUB_R, R_OUT, Z0
 
 FLOOR = -.2
-BASE = FLOOR - 2.2
+BASE = FLOOR - 2.5
 BOTTOM_ROUND = 1.2
 SPLIT_BEVEL = .6
 FIT = .205
