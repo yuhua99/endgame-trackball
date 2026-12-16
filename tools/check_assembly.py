@@ -32,6 +32,7 @@ ACCEPTED = {
     ("enc{s}", "wheel{s}"): (0.025, 0, "hex shaft in the EC05E hex hole"),
     ("bottom", "enc{s}"): (0.3, 0, "shell bridge (lower wheel bearing) 0.3 over the EC05E top"),
     ("bottom", "chip{s}"): (0.31, 0, "PAW3395 chip over its recess"),
+    ("bottom", "sensor_19"): (0.567, 0, "0201 part on the right board 0.57 over the floor after SENSOR_R_DROP; user accepted"),
     **{("top", f"sw{i}"): (0, 0.34, "nub 0.2 into the plunger: every button preloaded 0.2, user decision")
        for i in SWITCHES},
     ("top", "mb_44"): (0.52, 0, "reset-tongue pad 0.3 from the TS-1010 actuator tip; mb_44 is a box deeper than the real switch"),

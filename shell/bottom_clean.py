@@ -7,7 +7,7 @@ import numpy as np
 from am import CrossSection as Section, Manifold
 
 from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, box, cylinder, outline, pair, rect
-from assembly import ENCODERS
+from assembly import ENCODERS, SENSOR_PARTS, sensor_parts
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wheel"))
 from wheel import HUB_R, R_OUT, Z0
@@ -61,8 +61,6 @@ RAIL_WIDTH, RAIL_CHAMFER = 3, .5
 LOCATOR_GAP, LOCATOR_Y, LOCATOR_TOP = .1, (-8, 10), 13.958
 GUARD_Y = (-8, 4)
 
-SENSOR_FILE = Path(__file__).resolve().parents[1] / "ref/paw3395_sensor_boards_3d.3mf"
-SENSOR_PARTS = 12
 SENSOR_HOLES = ((12.0207, 2.0758), (-12.0139, -2.0482))
 SENSOR_UNDER = -.8
 SENSOR_CLEAR = .3
@@ -278,8 +276,7 @@ def pilots():
 
 
 def sensor_units():
-    loaded = am.load(SENSOR_FILE)
-    parts = [loaded[k] for k in sorted(loaded, key=lambda k: int(k.rsplit("_", 1)[1]))]
+    parts = sensor_parts()
     for side in (parts[:SENSOR_PARTS], parts[SENSOR_PARTS:]):
         v = side[0].to_mesh().vert_properties[:, :3].astype(float)
         c = v.mean(0)

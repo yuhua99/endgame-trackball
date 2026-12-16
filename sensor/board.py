@@ -1,15 +1,19 @@
-"""Sensor board, chip and lens as one body per side, placed where the stock boards sit.
+"""Sensor board, chip and lens as one body per side, placed where tools/assembly.py puts the stock boards.
 
-The PCB outline and screw holes come from the board in ref/paw3395_sensor_boards_3d.3mf, its chip cutout
+The PCB outline and screw holes come from the stock board in ref/paw3395_sensor_boards_3d.3mf, its chip cutout
 filled; the chip and lens are boxes centred on the chip's 16 leads, at the heights of PixArt's assembly
 drawings measured from the navigation surface (the ball).
 """
+import sys
+from pathlib import Path
+
 import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-REF = "ref/paw3395_sensor_boards_3d.3mf"
-PARTS = 12
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from assembly import SENSOR_PARTS, sensor_parts
+
 PCB_TOP = 7.40
 LENS_PLANE = 2.40
 LEAD, LEAD_OUT = .5, 1.0
@@ -54,6 +58,6 @@ def side(pcb, chip, lens_ref, chip_size, lens_size):
 
 
 def build(name, chip_size, lens_size):
-    loaded = am.load(REF)
-    parts = [loaded[k] for k in sorted(loaded, key=lambda k: int(k.rsplit("_", 1)[1]))]
-    return {name + s: side(p[0], p[1], p[2], chip_size, lens_size) for s, p in zip("LR", (parts[:PARTS], parts[PARTS:]))}
+    parts = sensor_parts()
+    return {name + s: side(p[0], p[1], p[2], chip_size, lens_size)
+            for s, p in zip("LR", (parts[:SENSOR_PARTS], parts[SENSOR_PARTS:]))}
