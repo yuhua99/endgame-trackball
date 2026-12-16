@@ -38,7 +38,8 @@ def side(pcb, chip, lens_ref, chip_size, lens_size):
     assert len(tips) == 16, len(tips)
     tips = np.array(tips)
     mid = tips.mean(0)
-    u = np.linalg.eigh(np.cov((tips-mid).T))[1][:, 0]  # along the rows: the leads vary less along a row than across the two
+    row = tips[(tips-mid) @ np.linalg.eigh(np.cov((tips-mid).T))[1][:, 1] > 0]
+    u = np.linalg.eigh(np.cov(row.T))[1][:, 1]
     world = rough @ np.vstack([frame(np.array([[u[0], -u[1], 0], [u[1], u[0], 0], [0, 0, 1]]), [*mid, 0]), [0, 0, 0, 1]])
     local = inverse(world)
     z = lambda h: PCB_TOP - t - h
