@@ -26,8 +26,8 @@ ACCEPTED = {
     ("bottom", "mb"): (0, 0, "motherboard on its supports"),
     ("bottom", "paw3395{s}"): (0, 0, "sensor PCB on its seat"),
     ("bottom", "pmw3610{s}"): (0, 0, "sensor PCB on its seat"),
-    ("bottom", "paw3395chip{s}"): (0.41, 0, "PAW3395 chip over its recess"),
-    ("bottom", "pmw3610chip{s}"): (0.48, 0, "PMW3610 chip over its recess"),
+    ("bottom", "paw3395chip{s}"): (0.3, 0, "PAW3395 chip and chip-side parts over their recess"),
+    ("bottom", "pmw3610chip{s}"): (0.3, 0, "PMW3610 chip and chip-side parts over their recess"),
     ("bottom", "pcb{s}"): (0, 0, "stock encoder board flat on the floor"),
     ("bottom", "wheel{s}"): (0, 0, "wheel web rests on the shell bridge (thrust face); hub runs in its bore"),
     ("top", "wheel{s}"): (0.1, 0, "upper shaft runs in the bearing-post hole"),
@@ -37,10 +37,6 @@ ACCEPTED = {
     **{("top", f"sw{i}"): (0, 0.34, "nub 0.2 into the plunger: every button preloaded 0.2, user decision")
        for i in SWITCHES},
     ("top", "mb_44"): (0.52, 0, "reset-tongue pad 0.3 from the TS-1010 actuator tip; mb_44 is a box deeper than the real switch"),
-    ("mb", "paw3395L"): (0, 0.0321, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
-    ("mb", "paw3395R"): (0, 0.0251, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
-    ("mb", "pmw3610L"): (0, 0.0395, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
-    ("mb", "pmw3610R"): (0, 0.0293, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
     **{("bottom", f"btu{i}"): (0, 0, "KU-B8 flange on its cup rim") for i in range(3)},
 }
 ACCEPTED = {tuple(n.format(s=s) for n in k): v for k, v in ACCEPTED.items() for s in "RL"}

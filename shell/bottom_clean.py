@@ -11,7 +11,7 @@ from assembly import ENCODERS
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "btu", "sensor")]
 from wheel import HUB_R, R_OUT, Z0
-from board import BOARDS, PCB_TOP, body, edge_cuts, pose
+from board import BOARDS, LENGTH, PCB_TOP, body, edge_cuts, pose
 from ku_b8 import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis
 
 FLOOR = -.2
@@ -56,12 +56,13 @@ PILOT_DEPTH = 3
 MB_HALF, MB_INNER = 32.5, 26.1
 RAIL_WIDTH, RAIL_CHAMFER = 3, .5
 LOCATOR_GAP, LOCATOR_Y, LOCATOR_TOP = .1, (-8, 10), 13.958
-GUARD_Y = (-8, 4)
+GUARD_Y = (-6.5, 5.5)
 
 SENSOR_CLEAR = .3
-SENSOR_SEAT_R, SENSOR_SEAT_RUN, SENSOR_SEAT_CHAMFER = (2.5, 1.9), 5.4, .3
 SENSOR_PILOT = 3.5
-POCKET_BOTTOM, POCKET_ROUND = -1.66, 1
+SENSOR_SEAT_R, SENSOR_SEAT_FPC_R, SENSOR_SEAT_CHAMFER = (2.5, 1.9), 2.1, .3
+SENSOR_SEAT_RUN, SENSOR_SEAT_FOOT, SENSOR_SEAT_FOOT_CHAMFER = SENSOR_PILOT+.5, 1.85, .5
+POCKET_BOTTOM, POCKET_ROUND = -1.9, 1
 
 ENCODER_FILE = Path(__file__).resolve().parents[1] / "ref/encoders_upgrade_3d.3mf"
 EC05E_AXIS = (14.638201, 3.698389)
@@ -283,10 +284,12 @@ def sensor_pocket(cuts, world):
 
 
 def sensor_seats(name, world):
-    c, top = SENSOR_SEAT_CHAMFER, -PCB_TOP
+    c, top, bottom = SENSOR_SEAT_CHAMFER, -PCB_TOP, -PCB_TOP-SENSOR_SEAT_RUN
+    foot, k = SENSOR_SEAT_FOOT, SENSOR_SEAT_FOOT_CHAMFER
     seats = []
     for (x, y), r in zip(sorted(BOARDS[name]["holes"], key=lambda hole: -world[2, :2] @ hole), SENSOR_SEAT_R):
-        boss = Section([[(0, top-SENSOR_SEAT_RUN), (r, top-SENSOR_SEAT_RUN), (r, top-c),
+        r = min(r, SENSOR_SEAT_FPC_R) if y > LENGTH/2 else r
+        boss = Section([[(0, bottom), (foot-k, bottom), (foot, bottom+k), (r, top-c),
                          (r-c, top), (0, top)]]).revolve(360)
         seat = boss.translate([x, y, 0]).transform(world)
         points = seat.to_mesh().vert_properties[:, :3]

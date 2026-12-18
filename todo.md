@@ -7,7 +7,7 @@ Open work. Finished items, with the user's decisions, are in `docs/log.md`.
   1. `sensor/board.py`: the placement from these parameters instead of `fit()`; outline and holes from `BOARDS`; the chip-side parts from the KiCad boards as boxes (FPC connector 1.0 tall, 0603 0.8, 0402 0.4–0.5, 0201 0.3); the PAW3395 chip from the stock package model; rebuild `sensor/*.3mf`.
   2. `shell/bottom_clean.py`: `sensor_units()`, `SENSOR_HOLES` and `btu_relief()` from the new placement, a sensor flag, one shell per sensor. Move the BTU mount constants to a shared module so `board.py` and `bottom_clean.py` do not import each other.
   3. `tools/assembly.py`, `tools/check_assembly.py`: each shell with its own sensor, the chip cut from the new model; add the KU-B8 units (`placed()`).
-  4. Clear the clashes: motherboard (PAW3395 about 0.40 at 46°, its lens flange estimated), floor pocket, wheels, whether the rear BTU window is still needed, FPC route and length.
+  4. FPC route and length: each board's FPC end now faces away from the motherboard's rear sensor connectors; the route and the FPC length are open (stock FPC length unknown).
   5. Docs: `docs/log.md`, AGENTS.md (layout; it says the sensor models have no lens, `board.py` joins one).
   6. Mixer: restore `stash@{0}` (`sensor/mixer_matrix.py`), read the new placement and ball centre, both sensors, recompute the firmware matrices.
 
