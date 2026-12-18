@@ -14,6 +14,14 @@ Source: Alps EC05E catalog drawings `ref/alps_ec05e_dimensions.png`, `ref/alps_e
 - Body 5.7 wide (7.6 over the lugs), 2.5 / 3.7 from the axis, 2.7 above the PCB.
 - Hex shaft hole, 2.7 long: entry face 1.73 +0.05/0 across flats, far face 1.72 +0.03/−0.02.
 
+## Ball transfer units: Rexroth KU-B8-OFK
+Three carry the ball; modelled in `btu/ku_b8.py`. Bosch Rexroth R0530 108 10, sheet steel housing, no felt seal. Source: Bosch Rexroth catalogue R999000498 (2016-07), p. 12–13.
+- Load ball dw 7.938; housing D 12.6 ±0.055; flange D1 17.0.
+- Heights from the mounting face (the flange underside): ball top h 4.8 ±0.15, flange top a 1.9, cover lip top b 3.2. H 11.2 runs from the ball top to the housing bottom, so the housing ends 6.4 below the mounting face. The ball centre is h − dw/2 = 0.83 above the mounting face.
+- The cover lip diameter is not dimensioned.
+- Press-fit bore in 2 mm sheet steel: 12.57 +0.03.
+- Load capacity C 130 N, C0 250 N.
+
 ## Motherboard switches: Omron D2LS-21
 The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog_bottom_assembled_angle.jpg`). The KiCad footprint is `SW-SMD_TC-5608-Y`, the same pad pattern. Source: Omron datasheet B122-E1, drawing in `ref/omron_d2ls_drawing.png`.
 - Body 8.6 × 4.8, top 3.0 above the PCB (0.05 standoff); terminals 11.2 tip to tip, 1.4 wide.
