@@ -210,9 +210,8 @@ def grooves():
 
 
 def post(center, r):
-    c, f = SEAT_CHAMFER, FOOT_CHAMFER
-    profile = Section([[(0, FLOOR-.01), (r+f, FLOOR-.01), (r+f, FLOOR), (r, FLOOR+f), (r, MB_SEAT-c), (r-c, MB_SEAT),
-                        (0, MB_SEAT)]])
+    c = SEAT_CHAMFER
+    profile = Section([[(0, FLOOR-.01), (r, FLOOR-.01), (r, MB_SEAT-c), (r-c, MB_SEAT), (0, MB_SEAT)]])
     return profile.revolve(360).translate([*center, 0])
 
 
@@ -221,11 +220,14 @@ def chamfered(plan, top, c):
     return (body + plan.offset(-c, am.JoinType.Round).extrude(c).translate([0, 0, top-c])).hull()
 
 
+def foot(plan):
+    return chamfered(plan.offset(FOOT_CHAMFER, am.JoinType.Round), FLOOR+FOOT_CHAMFER, FOOT_CHAMFER)
+
+
 def rail(x, y0, y1, top):
     r = RAIL_WIDTH/2
     plan = Section.batch_hull([Section.circle(r, 180).translate([x+r, y]) for y in (y0+r, y1-r)])
-    foot = plan.offset(FOOT_CHAMFER, am.JoinType.Round)
-    return chamfered(plan, top, RAIL_CHAMFER) + chamfered(foot, FLOOR+FOOT_CHAMFER, FOOT_CHAMFER)
+    return chamfered(plan, top, RAIL_CHAMFER) + foot(plan)
 
 
 def battery_rim():
@@ -236,6 +238,7 @@ def battery_rim():
 
 def supports():
     posts = [post(center, MB_POST_R) for center in (*MB_HOLES, MB_CORNER)]
+    posts += [foot(Section.circle(MB_POST_R, 180).translate(center)) for center in (MB_HOLES[0], MB_CORNER)]
     posts = Manifold.batch_boolean(posts, am.OpType.Add) - battery_rim()
     rails = rail(MB_HALF+LOCATOR_GAP, *LOCATOR_Y, LOCATOR_TOP) + rail(MB_INNER, *GUARD_Y, MB_SEAT)
     return posts + pair(rails)
@@ -288,17 +291,18 @@ def sensor_pocket(cuts, world):
 
 def sensor_seats(name, world):
     c, top, bottom = SENSOR_SEAT_CHAMFER, -PCB_TOP, -PCB_TOP-SENSOR_SEAT_RUN
-    foot, k = SENSOR_SEAT_FOOT, SENSOR_SEAT_FOOT_CHAMFER
+    end, k = SENSOR_SEAT_FOOT, SENSOR_SEAT_FOOT_CHAMFER
     seats = []
     for (x, y), r in zip(sorted(BOARDS[name]["holes"], key=lambda hole: -world[2, :2] @ hole), SENSOR_SEAT_R):
         r = min(r, SENSOR_SEAT_FPC_R) if y > LENGTH/2 else r
-        boss = Section([[(0, bottom), (foot-k, bottom), (foot, bottom+k), (r, top-c),
+        boss = Section([[(0, bottom), (end-k, bottom), (end, bottom+k), (r, top-c),
                          (r-c, top), (0, top)]]).revolve(360)
         seat = boss.translate([x, y, 0]).transform(world)
         points = seat.to_mesh().vert_properties[:, :3]
         shadow = points.copy()
         shadow[:, 2] = BASE
         seats.append(Manifold.hull_points(np.vstack([points, shadow])))
+    seats[0] += foot(seats[0].project())
     return Manifold.batch_boolean(seats, am.OpType.Add) ^ box(-HALF, HALF, -2*HALF, 2*HALF, BASE, MB_SEAT)
 
 
