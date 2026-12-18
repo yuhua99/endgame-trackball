@@ -1,4 +1,4 @@
-"""Build the bottom shell with uv run --project .agents/skills/am shell/bottom_clean.py."""
+"""Build the bottom shell per sensor: uv run --project .agents/skills/am shell/bottom_clean.py [paw3395 | pmw3610 ...]."""
 import sys
 from pathlib import Path
 
@@ -7,10 +7,11 @@ import numpy as np
 from am import CrossSection as Section, Manifold
 
 from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, box, cylinder, outline, pair, rect
-from assembly import ENCODERS, SENSOR_PARTS, sensor_parts
+from assembly import ENCODERS
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "btu")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "btu", "sensor")]
 from wheel import HUB_R, R_OUT, Z0
+from board import BOARDS, PCB_TOP, body, edge_cuts, pose
 from ku_b8 import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis
 
 FLOOR = -.2
@@ -39,7 +40,6 @@ CHANNEL_CHAMFER = .3
 BTU_FLOOR, BTU_END = 38.05, 40.8
 BTU_BORE, BTU_OUTER = 6.41, 7.75
 BTU_EDGE, BTU_CORNER = .4, .6
-BTU_RELIEF = (75, 147, .5)
 FRONT_GROOVE = (32, 32)
 REAR_GROOVE = (30, -40.2)
 GROOVE_R, GROOVE_WIDTH = 6.3, .6
@@ -58,8 +58,6 @@ RAIL_WIDTH, RAIL_CHAMFER = 3, .5
 LOCATOR_GAP, LOCATOR_Y, LOCATOR_TOP = .1, (-8, 10), 13.958
 GUARD_Y = (-8, 4)
 
-SENSOR_HOLES = ((12.0207, 2.0758), (-12.0139, -2.0482))
-SENSOR_UNDER = -.8
 SENSOR_CLEAR = .3
 SENSOR_SEAT_R, SENSOR_SEAT_RUN, SENSOR_SEAT_CHAMFER = (2.5, 1.9), 5.4, .3
 SENSOR_PILOT = 3.5
@@ -186,20 +184,6 @@ def floor_openings():
     return cuts
 
 
-def btu_relief():
-    a0, a1, margin = BTU_RELIEF
-    side, world = max(sensor_units(), key=lambda unit: unit[1][0, 3])
-    local = np.linalg.inv(np.vstack([world, [0, 0, 0, 1]]))[:3]
-    z0, z1 = side[0].transform(local).bounding_box()[2::3]
-    reach = 2.5*BTU_OUTER
-    arc = np.radians(np.arange(a0, a1+1))
-    fan = Section([[(0, 0)] + [(reach*np.cos(a), reach*np.sin(a)) for a in arc]])
-    sector = on_btu_axis(fan.extrude(2*HALF).translate([0, 0, -2*HALF]), BTU_ANGLES[2])
-    band = Manifold.cube([4*HALF, 4*HALF, z1-z0+2*(SENSOR_CLEAR+margin)], center=True)
-    floor = on_btu_axis(cylinder(0, 0, BTU_BORE, -BTU_END, -BTU_FLOOR), BTU_ANGLES[2])
-    return (sector ^ band.translate([0, 0, (z0+z1)/2]).transform(world)) - floor
-
-
 def btu_seats():
     e = BTU_EDGE
     seats = []
@@ -268,25 +252,13 @@ def pilots():
                                   am.OpType.Add)
 
 
-def sensor_units():
-    parts = sensor_parts()
-    for side in (parts[:SENSOR_PARTS], parts[SENSOR_PARTS:]):
-        v = side[0].to_mesh().vert_properties[:, :3].astype(float)
-        c = v.mean(0)
-        vec = np.linalg.eigh(np.cov((v-c).T))[1]
-        n = vec[:, 0]*np.sign(vec[2, 0])
-        rot = np.array([vec[:, 2], np.cross(n, vec[:, 2]), n])
-        yield side, np.c_[rot.T, c]
-
-
-def sensor_cuts(side, world):
+def sensor_cuts(name):
     clear = Manifold.sphere(SENSOR_CLEAR, 24)
-    local = np.linalg.inv(np.vstack([world, [0, 0, 0, 1]]))[:3]
-    board = side[0].transform(local)
-    z0, z1 = board.bounding_box()[2::3]
-    outline = board.project().offset(SENSOR_CLEAR, am.JoinType.Miter)
-    slot = outline.extrude(z1-z0+2*SENSOR_CLEAR).translate([0, 0, z0-SENSOR_CLEAR])
-    return [slot.transform(world)] + [part.hull().minkowski_sum(clear) for part in side[1:]]
+    thickness = BOARDS[name]["thickness"]
+    slot = edge_cuts().offset(SENSOR_CLEAR, am.JoinType.Miter).extrude(thickness+2*SENSOR_CLEAR)
+    pcb = box(-HALF, HALF, -2*HALF, 2*HALF, -PCB_TOP, thickness-PCB_TOP)
+    parts = [part.hull().minkowski_sum(clear) for part in (body(name) - pcb).decompose()]
+    return [slot.translate([0, 0, -PCB_TOP-SENSOR_CLEAR])] + parts
 
 
 def sensor_keepout(cuts):
@@ -310,10 +282,10 @@ def sensor_pocket(cuts, world):
     return plan.rotate(angle).extrude(FLOOR-POCKET_BOTTOM+.02).translate([0, 0, POCKET_BOTTOM])
 
 
-def sensor_seats(world):
-    c, top = SENSOR_SEAT_CHAMFER, SENSOR_UNDER
+def sensor_seats(name, world):
+    c, top = SENSOR_SEAT_CHAMFER, -PCB_TOP
     seats = []
-    for (x, y), r in zip(sorted(SENSOR_HOLES, key=lambda hole: -world[2, :2] @ hole), SENSOR_SEAT_R):
+    for (x, y), r in zip(sorted(BOARDS[name]["holes"], key=lambda hole: -world[2, :2] @ hole), SENSOR_SEAT_R):
         boss = Section([[(0, top-SENSOR_SEAT_RUN), (r, top-SENSOR_SEAT_RUN), (r, top-c),
                          (r-c, top), (0, top)]]).revolve(360)
         seat = boss.translate([x, y, 0]).transform(world)
@@ -324,17 +296,18 @@ def sensor_seats(world):
     return Manifold.batch_boolean(seats, am.OpType.Add) ^ box(-HALF, HALF, -2*HALF, 2*HALF, BASE, MB_SEAT)
 
 
-def sensor_pilots(world):
-    bore = trilobe().extrude(SENSOR_PILOT+.01).translate([0, 0, SENSOR_UNDER-SENSOR_PILOT])
-    return Manifold.batch_boolean([bore.translate([x, y, 0]) for x, y in SENSOR_HOLES],
+def sensor_pilots(name, world):
+    bore = trilobe().extrude(SENSOR_PILOT+.01).translate([0, 0, -PCB_TOP-SENSOR_PILOT])
+    return Manifold.batch_boolean([bore.translate([x, y, 0]) for x, y in BOARDS[name]["holes"]],
                                   am.OpType.Add).transform(world)
 
 
-def sensor_mounts(case):
-    for side, world in sensor_units():
-        seats = sensor_seats(world)
-        cuts = sensor_cuts(side, world)
-        case = case - sensor_keepout(cuts) - sensor_pocket(cuts, world) + seats - sensor_pilots(world)
+def sensor_mounts(case, name):
+    local = sensor_cuts(name)
+    for side in "LR":
+        world = pose(name, side)
+        cuts = [m.transform(world) for m in local]
+        case = case - sensor_keepout(cuts) - sensor_pocket(cuts, world) + sensor_seats(name, world) - sensor_pilots(name, world)
     return case
 
 
@@ -395,21 +368,21 @@ def battery_pocket(cavity):
     return Manifold.hull_points(np.vstack(rings)) ^ limit
 
 
-def shell():
+def shell(name):
     cavity, lip = wall_profiles()
     inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
     tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
-    btu = btu_seats() - btu_relief()
-    case = skin() - inside + tongue + supports() + btu
+    case = skin() - inside + tongue + supports() + btu_seats()
     case = case - screw_holes() - pair(wheel_window())
     case = case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
-    case = sensor_mounts(case)
+    case = sensor_mounts(case, name)
     board, board_top, encoder_top = encoder_board()
     case = case + on_encoders(bridge(board, encoder_top)) + rims(board, board_top, cavity)
     return case - on_encoders(board_holes())
 
 
 if __name__ == "__main__":
-    case = shell()
-    assert case.status().name == "NoError" and len(case.decompose()) == 1
-    am.export({"bottom_clean": case}, Path(__file__).with_suffix(".3mf"))
+    for name in sys.argv[1:] or BOARDS:
+        case = shell(name)
+        assert case.status().name == "NoError" and len(case.decompose()) == 1
+        am.export({f"bottom_clean_{name}": case}, Path(__file__).with_name(f"bottom_clean_{name}.3mf"))

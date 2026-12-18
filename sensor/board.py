@@ -114,13 +114,16 @@ def parts(name):
     return boxes
 
 
+def edge_cuts():
+    return Section.square([WIDTH-2*CORNER, LENGTH-2*CORNER]).translate([CORNER, CORNER]).offset(CORNER)
+
+
 def body(name):
     """The board in its local coordinates."""
     board = BOARDS[name]
     x0, y0, x1, y1 = cutout(board)
-    outline = Section.square([WIDTH-2*CORNER, LENGTH-2*CORNER]).translate([CORNER, CORNER]).offset(CORNER)
     cuts = [Section.circle(board["hole"]/2).translate(h) for h in board["holes"]] + [Section.square([x1-x0, y1-y0]).translate([x0, y0])]
-    pcb = (outline-Section.batch_boolean(cuts, am.OpType.Add)).extrude(board["thickness"]).translate([0, 0, -PCB_TOP])
+    pcb = (edge_cuts()-Section.batch_boolean(cuts, am.OpType.Add)).extrude(board["thickness"]).translate([0, 0, -PCB_TOP])
     chip = am.load(Path(__file__).with_name("paw3395_chip.3mf"))["paw3395_chip"] if name == "paw3395" else pmw3610(PINS+board["pin1"])
     whole = Manifold.batch_boolean([pcb, chip, lens(name), *parts(name)], am.OpType.Add)
     return Manifold.compose([c for c in whole.decompose() if c.volume() > 0])  # the lens seals the package model's blind pin-1 hole
