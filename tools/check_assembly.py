@@ -14,7 +14,7 @@ import sys
 
 import am
 import numpy as np
-from assembly import SOURCES, SWITCHES, load, merge
+from assembly import SENSORS, SOURCES, SWITCHES, load, merge
 
 GAP = 0.6
 TOL = 0.01
@@ -24,20 +24,23 @@ TRAVEL = 0.3  # button travel until the nub, preloaded 0.2 on the plunger, sits 
 ACCEPTED = {
     ("bottom", "top"): (0, 0, "the shells meet at the split"),
     ("bottom", "mb"): (0, 0, "motherboard on its supports"),
-    ("bottom", "sensor{s}"): (0.0057, 0, "sensor PCB on its seat"),
+    ("bottom", "paw3395{s}"): (0, 0, "sensor PCB on its seat"),
+    ("bottom", "pmw3610{s}"): (0, 0, "sensor PCB on its seat"),
+    ("bottom", "paw3395chip{s}"): (0.41, 0, "PAW3395 chip over its recess"),
+    ("bottom", "pmw3610chip{s}"): (0.48, 0, "PMW3610 chip over its recess"),
     ("bottom", "pcb{s}"): (0, 0, "stock encoder board flat on the floor"),
     ("bottom", "wheel{s}"): (0, 0, "wheel web rests on the shell bridge (thrust face); hub runs in its bore"),
     ("top", "wheel{s}"): (0.1, 0, "upper shaft runs in the bearing-post hole"),
     ("mb", "wheel{s}"): (0.4, 0, "wheel runs under the motherboard"),
     ("enc{s}", "wheel{s}"): (0.025, 0, "hex shaft in the EC05E hex hole"),
     ("bottom", "enc{s}"): (0.3, 0, "shell bridge (lower wheel bearing) 0.3 over the EC05E top"),
-    ("bottom", "chip{s}"): (0.31, 0, "PAW3395 chip over its recess"),
-    ("bottom", "sensor_19"): (0.567, 0, "0201 part on the right board 0.57 over the floor after SENSOR_R_DROP; user accepted"),
     **{("top", f"sw{i}"): (0, 0.34, "nub 0.2 into the plunger: every button preloaded 0.2, user decision")
        for i in SWITCHES},
     ("top", "mb_44"): (0.52, 0, "reset-tongue pad 0.3 from the TS-1010 actuator tip; mb_44 is a box deeper than the real switch"),
-    ("mb", "sensorL"): (0, 0.0442, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, accepted"),
-    ("mb", "sensorR"): (0, 0.0219, "sensor PCB edge 0.08-0.09 into the motherboard underside; stock the same, accepted"),
+    ("mb", "paw3395L"): (0, 0.0321, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
+    ("mb", "paw3395R"): (0, 0.0251, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
+    ("mb", "pmw3610L"): (0, 0.0395, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
+    ("mb", "pmw3610R"): (0, 0.0293, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
 }
 ACCEPTED = {tuple(n.format(s=s) for n in k): v for k, v in ACCEPTED.items() for s in "RL"}
 
@@ -73,7 +76,7 @@ def main():
     units = load()
     hinges = am.load("shell/curve_flexures/hinges.3mf")
     bad = 0
-    for parts in (hinges, *(am.load(path) for path in SOURCES)):
+    for parts in (hinges, *(am.load(path) for path in (*SOURCES, *SENSORS))):
         for label, m in parts.items():
             if len(m.decompose()) != 1:
                 print(f"read-back {label}: {len(m.decompose())} bodies")
