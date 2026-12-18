@@ -1,22 +1,28 @@
 """Rexroth KU-B8-OFK ball transfer unit (spec.md) in the clean bottom's three cups, and the ball the units carry.
 
-The flange underside, the unit's mounting face, sits on the cup rim at BTU_RIM along the cup axis.
+The cups' axes, tilted BTU_TILT at the azimuths BTU_ANGLES, meet at (0, BALL_Y, BALL_Z); the flange underside, the
+unit's mounting face, sits on the cup rim at BTU_RIM along the cup axis.
 uv run --project .agents/skills/am btu/ku_b8.py writes btu/ku_b8.3mf: one unit, mounting face at z 0, the ball up +z.
 """
-import sys
 from pathlib import Path
 
 import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("shell", "tools")]
-from bottom_clean import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis
-
+BALL_Y, BALL_Z = -6.9, 27.1
+BTU_TILT = 50
+BTU_FRONT = 450/11
+BTU_ANGLES = (BTU_FRONT, 180-BTU_FRONT, -90)
+BTU_RIM = 31.04
 DW, D, D1 = 7.938, 12.6, 17.0
 H_BALL, H, A, B = 4.8, 11.2, 1.9, 3.2
 LIP = (4.4, 3.5)  # cover lip radius at the flange top and at its own top, scaled from the catalogue drawing
 CENTRE = H_BALL - DW/2
+
+
+def on_btu_axis(part, angle):
+    return part.rotate([0, -BTU_TILT, angle]).translate([0, BALL_Y, BALL_Z])
 
 
 def unit():

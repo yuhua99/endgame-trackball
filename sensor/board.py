@@ -1,10 +1,15 @@
-"""Sensor board and chip as one body per side, placed where tools/assembly.py puts the stock boards.
+"""Sensor board, chip, chip-side parts and lens as one body per side, placed by the sensor layout (pose).
 
 The PCB is drawn from its KiCad board in ../endgame-trackball-hardware (BOARDS, mm from the outline's corner, y down,
 seen from the chip side): outline, chip cutout and screw holes at the stackup thickness; solder fills the 16 lead
-holes. It is fitted to the stock board's screw holes, outline and cutout, its chip side on the stock board's chip side.
-Heights are above the navigation surface (the ball), from PixArt's assembly drawings: PCB_TOP is the PCB's chip side,
-LENS_PLANE the lens reference plane. The lens (LENSES) is joined to the chip; it does not move the optical centre.
+holes. Its chip-side parts (PARTS) are boxes on their footprints. Heights are above the navigation surface (the
+ball), from PixArt's assembly drawings: PCB_TOP is the PCB's chip side, LENS_PLANE the lens reference plane; a board's
+local z is minus the height. The PAW3395 chip is the stock board's package model in these coordinates
+(paw3395_chip.3mf). The lens (LENSES) is joined to the chip; it does not move the optical centre.
+
+Layout (user): each board's optical axis runs through the centre of an AIM mm ball resting on the KU-B8 units, its
+optical centre on the lens plane LENS_PLANE from that ball; the axes TILT from the ball's south pole, the boards
+SPREAD apart about the rear unit's azimuth, mirrored about the yz plane, each board's KiCad y = 0 end toward the rear unit.
 """
 import sys
 from pathlib import Path
@@ -13,9 +18,10 @@ import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from assembly import SENSOR_PARTS, sensor_parts
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "btu"))
+from ku_b8 import BTU_ANGLES, ball_centre
 
+TILT, SPREAD, AIM = 46, 105, 53.5
 PCB_TOP = 7.40
 LENS_PLANE = 2.40
 WIDTH, LENGTH, CORNER = 15.0, 27.5, 2.5
@@ -37,71 +43,51 @@ LENSES = {
     "paw3395": (((-5.45, 5.45, -8.20, 8.60, 2.40, 4.40), (-4.125, 4.125, -8.00, 8.40, 4.40, 9.11)),
                 ((-3.32, -6.20), (3.49, 7.34)), .90),
 }
+# Chip-side parts as boxes in footprint coordinates (x0, x1, y0, y1, height): passives at their body sizes, the
+# AFH34-S08FIA-1H FPC connector over its silkscreen and pads; BOARDS parts are (box, KiCad x, y, rotation).
+PARTS = {"0201": (-.3, .3, -.15, .15, .3), "R0402": (-.5, .5, -.25, .25, .4), "C0402": (-.5, .5, -.25, .25, .5),
+         "C0603": (-.8, .8, -.4, .4, .8), "FPC": (-3, 3, -1.91, 1.65, 1)}
 PINS = np.array([(0, 1.78*i) for i in range(8)] + [(10.7, 13.35-1.78*i) for i in range(8)])
 BOARDS = {
     "paw3395": dict(kicad="paw3395-upgrade/paw3395-bb", thickness=1.6, hole=2.125,
                     holes=((2.5928, 24.8922), (12.4226, 2.5655)), pin1=(1.705, 7.8217), cutout=(1.05, -2.464, 9.65, 14.18),
-                    optical=(5.35, 5.66)),
+                    optical=(5.35, 5.66),
+                    parts=(("C0603", 13.862, 6.582, 90), ("0201", 5.141, 22.649, 0), ("FPC", 10.162, 25.527, 180),
+                           ("R0402", 13.874, 9.465, 90), ("0201", 2.491, 3.796, -90), ("0201", 3.927, 3.853, 180),
+                           ("0201", 6.172, 23.765, 180), ("0201", 6.875, 22.655, 180), ("0201", 14.058, 12.611, 90))),
     "pmw3610": dict(kicad="separate-sensor-board/pmw3610_bb", thickness=1.6054, hole=2.25,
                     holes=((2.5849, 24.9263), (12.4147, 2.5996)), pin1=(1.6971, 7.8558), cutout=(1.05, -2.413, 9.65, 14.18),
-                    optical=(5.35, 3.18)),
+                    optical=(5.35, 3.18),
+                    parts=(("C0402", 14.139, 12.150, 90), ("0201", 6.191, 23.745, 90), ("C0402", 14.071, 23.921, 90),
+                           ("0201", 14.192, 18.677, -90), ("FPC", 10.154, 25.561, 180), ("0201", 14.167, 14.919, -90),
+                           ("0201", 14.197, 21.505, 90), ("0201", 14.139, 8.661, -90))),
 }
 
 
-def frame(axes, origin):
-    return np.c_[axes, origin]
-
-
-def inverse(world):
-    return np.linalg.inv(np.vstack([world, [0, 0, 0, 1]]))[:3]
-
-
-def box(x, y, z0, z1):
-    return Manifold.cube([x, y, z1-z0], center=True).translate([0, 0, (z0+z1)/2])
-
-
-def centroid(p):
-    cross = p[:, 0]*np.roll(p[:, 1], -1)-np.roll(p[:, 0], -1)*p[:, 1]
-    return np.array([(p[:, 0]+np.roll(p[:, 0], -1)) @ cross, (p[:, 1]+np.roll(p[:, 1], -1)) @ cross])/(3*cross.sum())
+def block(x0, x1, y0, y1, h0, h1):
+    return Manifold.cube([x1-x0, y1-y0, h1-h0]).translate([x0, y0, -h1])
 
 
 def cutout(board):
     return np.add(board["cutout"], [*board["pin1"]]*2)
 
 
-def fit(pcb, lens_ref, board):
-    """(world, z): KiCad board coordinates at the stock PCB's mid-plane to the world, z to the ball; z(h) is the local z of height h."""
-    v = pcb.to_mesh().vert_properties[:, :3].astype(float)
-    c = v.mean(0)
-    vec = np.linalg.eigh(np.cov((v-c).T))[1]
-    n = vec[:, 0]*np.sign((np.mean(np.reshape(lens_ref.bounding_box(), (2, 3)), 0)-c) @ vec[:, 0])
-    rough = frame(np.c_[vec[:, 2], np.cross(n, vec[:, 2]), n], c)
-    local = pcb.transform(inverse(rough))
-    loops = [np.asarray(p) for p in local.slice(0).to_polygons()]
-    holes = [centroid(p) for p in loops if np.ptp(p, 0).max() < 3]
-    stock = np.array([*holes, centroid(max(loops, key=lambda p: np.ptp(p[:, 0])))])
-    window = next(centroid(p) for p in loops if 3 < np.ptp(p, 0).max() < 20)
-    x0, y0, x1, y1 = cutout(board)
-    best = None
-    for order in ((0, 1), (1, 0)):
-        kicad = np.array([*np.array(board["holes"])[list(order)], (WIDTH/2, LENGTH/2)])
-        a, b = kicad-kicad.mean(0), stock-stock.mean(0)
-        u, _, vt = np.linalg.svd(a.T @ b)
-        r = (u @ np.diag([1, np.sign(np.linalg.det(u @ vt))]) @ vt).T
-        place = lambda q: (np.asarray(q)-kicad.mean(0)) @ r.T+stock.mean(0)
-        miss = np.linalg.norm(place([(x0+x1)/2, (y0+y1)/2])-window)
-        if best is None or miss < best[2]:
-            best = (r, np.abs(place(kicad)-stock).max(), miss, kicad)
-    r, residual, _, kicad = best
-    assert residual < .05, residual
-    t = local.bounding_box()[5]
-    place = np.eye(3)
-    place[:2, :2] = r
-    return rough @ np.vstack([frame(place, [*(stock.mean(0)-kicad.mean(0) @ r.T), 0]), [0, 0, 0, 1]]), lambda h: PCB_TOP-t-h
+def centre(name):
+    """The optical centre in KiCad board coordinates."""
+    return np.add(BOARDS[name]["optical"], BOARDS[name]["pin1"])
 
 
-def pmw3610(pins, z):
-    block = lambda x0, x1, y0, y1, h0, h1: box(x1-x0, y1-y0, z(h1), z(h0)).translate([(x0+x1)/2, (y0+y1)/2, 0])
+def pose(name, side):
+    """3 x 4 matrix from the board's local coordinates (KiCad x, y; z minus the height) to the world."""
+    sign = -1 if side == "L" else 1
+    phi, tilt = np.radians(BTU_ANGLES[2] + sign*SPREAD/2), np.radians(TILT)
+    out = np.array([np.sin(tilt)*np.cos(phi), np.sin(tilt)*np.sin(phi), -np.cos(tilt)])
+    ey = sign*np.array([-np.sin(phi), np.cos(phi), 0])
+    rot = np.c_[np.cross(ey, -out), ey, -out]
+    return np.c_[rot, ball_centre(AIM) + out*AIM/2 - rot @ np.r_[centre(name), 0]]
+
+
+def pmw3610(pins):
     width, length, tip, top = LEAD
     body = [block(*b).translate([*pins[0], 0]) for b in PMW3610]
     leads = [block(-width/2, width/2, -length/2, length/2, tip, top).translate([*p, 0]) for p in pins]
@@ -110,39 +96,45 @@ def pmw3610(pins, z):
     return Manifold.batch_boolean(body+leads+shoulders, am.OpType.Add)
 
 
-def lens(name, z):
+def lens(name):
     boxes, posts, d = LENSES[name]
-    ox, oy = np.add(BOARDS[name]["optical"], BOARDS[name]["pin1"])
+    ox, oy = centre(name)
     top = boxes[-1][-1]
-    body = [box(x1-x0, y1-y0, z(h1), z(h0)).translate([ox+(x0+x1)/2, oy+(y0+y1)/2, 0]) for x0, x1, y0, y1, h0, h1 in boxes]
-    pins = [Manifold.cylinder(1.75, d/2, d/2, 32).translate([ox+x, oy+y, z(top+1.75)]) for x, y in posts]
+    body = [block(*b).translate([ox, oy, 0]) for b in boxes]
+    pins = [Manifold.cylinder(1.75, d/2, d/2, 32).translate([ox+x, oy+y, -top-1.75]) for x, y in posts]
     return Manifold.batch_boolean(body+pins, am.OpType.Add)
 
 
-def side(parts, name):
-    pcb, chip, lens_ref = parts[:3]
+def parts(name):
+    boxes = []
+    for kind, x, y, turn in BOARDS[name]["parts"]:
+        x0, x1, y0, y1, height = PARTS[kind]
+        plan = Section.square([x1-x0, y1-y0]).translate([x0, y0]).rotate(-turn).translate([x, y])
+        boxes.append(plan.extrude(height+.01).translate([0, 0, -PCB_TOP-height]))
+    return boxes
+
+
+def body(name):
+    """The board in its local coordinates."""
     board = BOARDS[name]
-    world, z = fit(pcb, lens_ref, board)
     x0, y0, x1, y1 = cutout(board)
     outline = Section.square([WIDTH-2*CORNER, LENGTH-2*CORNER]).translate([CORNER, CORNER]).offset(CORNER)
     cuts = [Section.circle(board["hole"]/2).translate(h) for h in board["holes"]] + [Section.square([x1-x0, y1-y0]).translate([x0, y0])]
-    pcb = (outline-Section.batch_boolean(cuts, am.OpType.Add)).extrude(board["thickness"]).translate([0, 0, z(PCB_TOP)])
-    if name == "paw3395":
-        whole = (pcb + lens(name, z)).transform(world) + chip
-        return Manifold.compose([c for c in whole.decompose() if c.volume() > 0])  # the lens seals the model's blind pin-1 hole
-    return (pcb + pmw3610(PINS+board["pin1"], z) + lens(name, z)).transform(world)
+    pcb = (outline-Section.batch_boolean(cuts, am.OpType.Add)).extrude(board["thickness"]).translate([0, 0, -PCB_TOP])
+    chip = am.load(Path(__file__).with_name("paw3395_chip.3mf"))["paw3395_chip"] if name == "paw3395" else pmw3610(PINS+board["pin1"])
+    whole = Manifold.batch_boolean([pcb, chip, lens(name), *parts(name)], am.OpType.Add)
+    return Manifold.compose([c for c in whole.decompose() if c.volume() > 0])  # the lens seals the package model's blind pin-1 hole
 
 
 def optical(name):
     """{side: (optical centre on the lens reference plane, unit optical axis toward the ball)}; the centre from PixArt's PCB drawing."""
     out = {}
-    parts = sensor_parts()
-    for s, p in zip("LR", (parts[:SENSOR_PARTS], parts[SENSOR_PARTS:])):
-        world, z = fit(p[0], p[2], BOARDS[name])
-        out[s] = world @ np.r_[np.add(BOARDS[name]["optical"], BOARDS[name]["pin1"]), z(LENS_PLANE), 1], world[:, 2]
+    for s in "LR":
+        world = pose(name, s)
+        out[s] = world @ np.r_[centre(name), -LENS_PLANE, 1], world[:, 2]
     return out
 
 
 def build(name):
-    parts = sensor_parts()
-    return {name + s: side(p, name) for s, p in zip("LR", (parts[:SENSOR_PARTS], parts[SENSOR_PARTS:]))}
+    part = body(name)
+    return {name + s: part.transform(pose(name, s)) for s in "LR"}

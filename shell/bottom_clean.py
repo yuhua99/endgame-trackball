@@ -9,8 +9,9 @@ from am import CrossSection as Section, Manifold
 from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, box, cylinder, outline, pair, rect
 from assembly import ENCODERS, SENSOR_PARTS, sensor_parts
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wheel"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "btu")]
 from wheel import HUB_R, R_OUT, Z0
+from ku_b8 import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis
 
 FLOOR = -.2
 BASE = FLOOR - 2.5
@@ -32,14 +33,10 @@ WINDOW_ROUND = 1.5
 WINDOW_BEVEL = .4
 WHEEL_CLEAR = 13.7
 
-BALL_Y, BALL_Z = -6.9, 27.1
 OPENING_R, OPENING_BEVEL = 14, .8
-BTU_TILT = 50
-BTU_FRONT = 450/11
-BTU_ANGLES = (BTU_FRONT, 180-BTU_FRONT, -90)
 CHANNEL_R = 1.5
 CHANNEL_CHAMFER = .3
-BTU_FLOOR, BTU_RIM, BTU_END = 38.05, 31.04, 40.8
+BTU_FLOOR, BTU_END = 38.05, 40.8
 BTU_BORE, BTU_OUTER = 6.41, 7.75
 BTU_EDGE, BTU_CORNER = .4, .6
 BTU_RELIEF = (75, 147, .5)
@@ -169,10 +166,6 @@ def wheel_window():
     slot = side + side.mirror([1, 1, 0]) + corner.rotate([0, 0, -90])
     clearance = cylinder(0, 0, WHEEL_CLEAR, WINDOW_Z, SPLIT+1)
     return (slot + clearance).translate([AX, AY, 0])
-
-
-def on_btu_axis(part, angle):
-    return part.rotate([0, -BTU_TILT, angle]).translate([0, BALL_Y, BALL_Z])
 
 
 def floor_openings():
