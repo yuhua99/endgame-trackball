@@ -92,3 +92,4 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Clean bottom foot chamfers limited to the two front motherboard posts (user: the rear and middle posts are one with the BTU seats) and added to each board's high sensor seat (user: the two tall ones) (`9deea64`)
 - Clean bottom sensor pilots stopped at the pocket floor level: the left board's low pilot broke through the underside (user: a small hole there) (`cd26f8c`)
 - Sensor re-aim finished: the FPC route and length need no change (user: the stock FPC is long enough).
+- Clean bottom rear BTU seat: the cup stands on a vertical column of its bore radius under its floor instead of its whole vertical shadow (user: option 乙 over trimming the skirt flat along the board ends or shrinking it 2 mm, and over reshaping the sensor pockets; the shadow skirt was notched by both pockets and the board clearance) (STEP10)

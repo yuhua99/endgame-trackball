@@ -192,11 +192,14 @@ def btu_seats():
     rim, end = BTU_RIM, BTU_END
     body = Section([[(0, -end), (BTU_OUTER, -end), (BTU_OUTER, -rim-e),
                      (BTU_OUTER-e, -rim), (0, -rim)]]).revolve(360)
-    for angle in BTU_ANGLES:
-        points = on_btu_axis(body, angle).to_mesh().vert_properties[:, :3]
+    core = cylinder(0, 0, (BTU_BORE+BTU_OUTER)/2, -end, -rim-1)
+    column = cylinder(0, BALL_Y-BTU_FLOOR*np.sin(np.radians(BTU_TILT)), BTU_BORE, BASE, MB_SEAT)
+    for angle, part in zip(BTU_ANGLES, (body, body, core)):
+        points = on_btu_axis(part, angle).to_mesh().vert_properties[:, :3]
         shadow = points.copy()
         shadow[:, 2] = BASE
         seats.append(Manifold.hull_points(np.vstack([points, shadow])))
+    seats[2] = on_btu_axis(body, BTU_ANGLES[2]) + (seats[2] ^ column)
     inside = outline(0).extrude(MB_SEAT-BASE).translate([0, 0, BASE])
     return (Manifold.batch_boolean(seats, am.OpType.Add) ^ inside) - battery_rim()
 
