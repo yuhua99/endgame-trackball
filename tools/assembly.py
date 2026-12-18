@@ -5,7 +5,6 @@ Run from the repo root; import with `sys.path` holding tools/ (a script in tools
 from pathlib import Path
 
 import am
-import numpy as np
 from am import Manifold
 
 CURVE_SHAFT_R = 1.8
@@ -13,8 +12,6 @@ SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
 # stock encoder board per rear corner: scroll axis and turn of the board about it (not mirrored)
 ENCODERS = {"R": ((31.93, -40.38), -90), "L": ((-31.93, -40.38), -180)}
 SENSOR_PARTS = 12
-# right sensor board moved along its normal, away from the ball, to the left board's lens-to-ball distance
-SENSOR_R_DROP = .089
 
 
 def merge(ms):
@@ -22,13 +19,9 @@ def merge(ms):
 
 
 def sensor_parts():
-    """The stock sensor boards' parts, left board first, the right board moved by SENSOR_R_DROP."""
+    """The stock sensor boards' parts, left board first."""
     loaded = am.load(Path(__file__).resolve().parents[1] / "ref/paw3395_sensor_boards_3d.3mf")
-    parts = [loaded[k] for k in sorted(loaded, key=lambda k: int(k.rsplit("_", 1)[1]))]
-    v = parts[SENSOR_PARTS].to_mesh().vert_properties[:, :3].astype(float)
-    n = np.linalg.eigh(np.cov(v.T))[1][:, 0]
-    drop = -SENSOR_R_DROP*n*np.sign(n[2])
-    return parts[:SENSOR_PARTS] + [p.translate(drop) for p in parts[SENSOR_PARTS:]]
+    return [loaded[k] for k in sorted(loaded, key=lambda k: int(k.rsplit("_", 1)[1]))]
 
 
 SOURCES = ("shell/bottom_clean.3mf", "shell/top_curve.3mf", "wheel/wheel_curve.3mf")
