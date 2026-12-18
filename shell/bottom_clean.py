@@ -308,8 +308,8 @@ def sensor_seats(name, world):
 
 def sensor_pilots(name, world):
     bore = trilobe().extrude(SENSOR_PILOT+.01).translate([0, 0, -PCB_TOP-SENSOR_PILOT])
-    return Manifold.batch_boolean([bore.translate([x, y, 0]) for x, y in BOARDS[name]["holes"]],
-                                  am.OpType.Add).transform(world)
+    bores = Manifold.batch_boolean([bore.translate([x, y, 0]) for x, y in BOARDS[name]["holes"]], am.OpType.Add)
+    return bores.transform(world) ^ box(-HALF, HALF, -2*HALF, 2*HALF, POCKET_BOTTOM, MB_SEAT)
 
 
 def sensor_mounts(case, name):

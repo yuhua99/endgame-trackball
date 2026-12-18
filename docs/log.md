@@ -90,3 +90,5 @@ Finished work moved from `todo.md`, oldest first: what changed, the user's decis
 - Sensor re-aim step 6: `sensor/mixer_matrix.py` restored from the stash and computes both sensors' firmware matrices from the new placement; the per-side driver signs kept from the stock PMW3610 ball log, unverified for the PAW3395 (`bd71629`)
 - Clean bottom: C1 foot chamfers where the motherboard posts and the locator and guard rails meet the floor, the post feet added before the battery pocket cuts them (user: strengthen them; chamfer first, then the pocket cut); guard rails shortened to y −5..4 instead of moved further toward the wheels (user), so the foot stays clear of the PMW3610 board (`18d19e3`)
 - Clean bottom foot chamfers limited to the two front motherboard posts (user: the rear and middle posts are one with the BTU seats) and added to each board's high sensor seat (user: the two tall ones) (`9deea64`)
+- Clean bottom sensor pilots stopped at the pocket floor level: the left board's low pilot broke through the underside (user: a small hole there) (STEP9)
+- Sensor re-aim finished: the FPC route and length need no change (user: the stock FPC is long enough).
