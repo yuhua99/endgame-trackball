@@ -3,7 +3,7 @@
 Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear bottom corners on the stock encoder boards (EC05E), with a thicker wheel running in printed PA12 bearings instead of the MR63ZZ ball bearings.
 
 ## Layout
-- `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images, photos of an assembled stock bottom. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
+- `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
 - New C: edit `PAIRS` in `shell/curve_hinges.py`. Run `uv run --project .agents/skills/am --with shapely shell/top_curve.py` to rebuild the fused `shell/top_curve.3mf` and the individual hinges and press plan in `shell/curve_flexures/`.
 - `sensor/paw3395.py` and `sensor/pmw3610.py` build each sensor board with its chip as one body per side (`sensor/*.3mf`), without the lens; `sensor/board.py` holds both boards' KiCad numbers (`BOARDS`), the PMW3610 package, the shared placement and heights, and `optical()`, the optical centre and axis per side.

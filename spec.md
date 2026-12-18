@@ -23,7 +23,7 @@ Three carry the ball; modelled in `btu/ku_b8.py`. Bosch Rexroth R0530 108 10, sh
 - Load capacity C 130 N, C0 250 N.
 
 ## Motherboard switches: Omron D2LS-21
-The 8 button switches on the motherboard (blue plunger, black cover in `ref/efog_bottom_assembled_angle.jpg`). The KiCad footprint is `SW-SMD_TC-5608-Y`, the same pad pattern. Source: Omron datasheet B122-E1, drawing in `ref/omron_d2ls_drawing.png`.
+The 8 button switches on the motherboard. The KiCad footprint is `SW-SMD_TC-5608-Y`, the same pad pattern. Source: Omron datasheet B122-E1, drawing in `ref/omron_d2ls_drawing.png`.
 - Body 8.6 × 4.8, top 3.0 above the PCB (0.05 standoff); terminals 11.2 tip to tip, 1.4 wide.
 - Plunger 1.0 (along the body) × 1.7, centre 3.16 from one body end: 1.14 off the footprint origin toward pad 1, on the line of the two Ø1.1 locating holes.
 - Free position (FP) 3.5 ± 0.2 and operating position (OP) 3.2 ± 0.2 above the PCB; overtravel ≥ 0.1, movement differential ≤ 0.12; operating force 0.6 ± 0.2 N.
