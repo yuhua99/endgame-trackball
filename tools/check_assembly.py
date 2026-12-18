@@ -1,4 +1,4 @@
-"""Interference check of the assembled trackball (tools/assembly.py).
+"""Interference check of the assembled trackball (tools/assembly.py), once per sensor with its bottom shell.
 
 Reports every pair of parts from different units closer than GAP mm that ACCEPTED does not cover, and every
 label of a source mesh that does not read back as one body (am.load raises on one that is not NoError), every top-shell hinge
@@ -41,6 +41,7 @@ ACCEPTED = {
     ("mb", "paw3395R"): (0, 0.0251, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
     ("mb", "pmw3610L"): (0, 0.0395, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
     ("mb", "pmw3610R"): (0, 0.0293, "sensor PCB edge into the motherboard underside; stock the same, accepted"),
+    **{("bottom", f"btu{i}"): (0, 0, "KU-B8 flange on its cup rim") for i in range(3)},
 }
 ACCEPTED = {tuple(n.format(s=s) for n in k): v for k, v in ACCEPTED.items() for s in "RL"}
 
@@ -73,34 +74,37 @@ def nub_tip(top, switch):
 
 
 def main():
-    units = load()
     hinges = am.load("shell/curve_flexures/hinges.3mf")
     bad = 0
-    for parts in (hinges, *(am.load(path) for path in (*SOURCES, *SENSORS))):
+    for parts in (hinges, *(am.load(path) for path in SOURCES)):
         for label, m in parts.items():
             if len(m.decompose()) != 1:
                 print(f"read-back {label}: {len(m.decompose())} bodies")
                 bad += 1
     seen = set()
-    for a, b, gap, overlap in pairs(units):
-        key = (a, b) if (a, b) in ACCEPTED else (b, a)
-        seen.add(key)
-        ok = ACCEPTED.get(key)
-        if not ok or gap < ok[0] - TOL or overlap > ok[1] + TOL:
-            print(f"{a} - {b}: gap {gap:.3f}, overlap {overlap:.4f} mm3" + (f" (accepted {ok[0]} / {ok[1]})" if ok else ""))
-            bad += 1
+    below = {}
+    for sensor in SENSORS:
+        units = load(sensor)
+        for a, b, gap, overlap in pairs(units):
+            key = (a, b) if (a, b) in ACCEPTED else (b, a)
+            seen.add(key)
+            ok = ACCEPTED.get(key)
+            if not ok or gap < ok[0] - TOL or overlap > ok[1] + TOL:
+                print(f"{sensor}: {a} - {b}: gap {gap:.3f}, overlap {overlap:.4f} mm3" + (f" (accepted {ok[0]} / {ok[1]})" if ok else ""))
+                bad += 1
+        for name in ("wheelR", "wheelL"):
+            units[name][name] = units[name][name].translate([0, 0, .2])
+        for a, b, gap, overlap in pairs(units):
+            if not (a.startswith("wheel") or b.startswith("wheel")):
+                continue
+            if overlap > 1e-6 or ("mb" in (a, b) and gap < .2 - TOL):
+                print(f"{sensor}: lifted {a} - {b}: gap {gap:.3f}, overlap {overlap:.6f} mm3")
+                bad += 1
+        below |= {f"{u} {sensor}" if u in ("bottom", "sensor") else u: merge(parts.values())
+                  for u, parts in units.items() if u != "top"}
     for a, b in ACCEPTED.keys() - seen:
         print(f"stale: {a} - {b} is now {GAP} or more apart; drop it from ACCEPTED")
         bad += 1
-    for name in ("wheelR", "wheelL"):
-        units[name][name] = units[name][name].translate([0, 0, .2])
-    for a, b, gap, overlap in pairs(units):
-        if not (a.startswith("wheel") or b.startswith("wheel")):
-            continue
-        if overlap > 1e-6 or ("mb" in (a, b) and gap < .2 - TOL):
-            print(f"lifted {a} - {b}: gap {gap:.3f}, overlap {overlap:.6f} mm3")
-            bad += 1
-    below = {u: merge(parts.values()) for u, parts in units.items() if u != "top"}
     tips = []
     for s in SWITCHES:
         switch = units["mb"][f"sw{s}"]

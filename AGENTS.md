@@ -40,7 +40,7 @@ Docs hold what the meshes and code cannot show: rules, the user's decisions and 
 - Mechanical parts: use the `am` skill (the `am` package lives in it: run model scripts with `uv run --project .agents/skills/am`).
 - Python model scripts are the design source for new and changed features. When first scripting an existing part, preserve its current `.3mf` as a fixed base. Commit the script and its generated `.3mf` together, keeping the output at the path the assembly loads.
 - `ref/` keeps its STEPs; the `.3mf` beside each is what am reads, converted from the STEP except where `spec.md` says the `.3mf` is ahead.
-- Measure fits on the assembly from `tools/assembly.py` (`load()` gives every part in place; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
+- Measure fits on the assembly from `tools/assembly.py` (`load(sensor)` gives every part in place with that sensor and its bottom shell; import it for figures too) and compare with the stock shells in `ref/original/*.3mf`; report clearances in mm.
 - Show the user where something is with a figure (`figures` skill); coordinates stay in scripts and commit messages.
 - After changing a shell, a wheel or a hinge, run `uv run --project .agents/skills/am tools/check_assembly.py` from the repo root until it reports 0. A clash the user accepts goes into its `ACCEPTED` with its limits and the reason it is accepted.
 - Self-check changes. A reviewer reads only the Python scripts; it does not build, probe, render or measure.
