@@ -56,7 +56,8 @@ PILOT_DEPTH = 3
 MB_HALF, MB_INNER = 32.5, 26.1
 RAIL_WIDTH, RAIL_CHAMFER = 3, .5
 LOCATOR_GAP, LOCATOR_Y, LOCATOR_TOP = .1, (-8, 10), 13.958
-GUARD_Y = (-6.5, 5.5)
+GUARD_Y = (-5, 4)
+FOOT_CHAMFER = 1
 
 SENSOR_CLEAR = .3
 SENSOR_PILOT = 3.5
@@ -209,8 +210,9 @@ def grooves():
 
 
 def post(center, r):
-    c = SEAT_CHAMFER
-    profile = Section([[(0, FLOOR-.01), (r, FLOOR-.01), (r, MB_SEAT-c), (r-c, MB_SEAT), (0, MB_SEAT)]])
+    c, f = SEAT_CHAMFER, FOOT_CHAMFER
+    profile = Section([[(0, FLOOR-.01), (r+f, FLOOR-.01), (r+f, FLOOR), (r, FLOOR+f), (r, MB_SEAT-c), (r-c, MB_SEAT),
+                        (0, MB_SEAT)]])
     return profile.revolve(360).translate([*center, 0])
 
 
@@ -222,7 +224,8 @@ def chamfered(plan, top, c):
 def rail(x, y0, y1, top):
     r = RAIL_WIDTH/2
     plan = Section.batch_hull([Section.circle(r, 180).translate([x+r, y]) for y in (y0+r, y1-r)])
-    return chamfered(plan, top, RAIL_CHAMFER)
+    foot = plan.offset(FOOT_CHAMFER, am.JoinType.Round)
+    return chamfered(plan, top, RAIL_CHAMFER) + chamfered(foot, FLOOR+FOOT_CHAMFER, FOOT_CHAMFER)
 
 
 def battery_rim():
