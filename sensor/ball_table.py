@@ -8,9 +8,8 @@ from board import AIM, BOARDS, SPREAD, TILT, ball_centre, optical
 DIAMETERS = (55, AIM, 52)
 
 
-def row(name, d):
+def row(d, p, axis):
     centre, r = ball_centre(d), d/2
-    p, axis = optical(name)["R"]
     v = p - centre
     along = -(v @ axis)
     hit = along - np.sqrt(along**2 - (v @ v - r**2))
@@ -19,12 +18,14 @@ def row(name, d):
     tilt = np.degrees(np.arctan2(miss, along))
     lat = np.degrees(np.arcsin(spot[2]/r))
     x, y, z = v
-    return (f"| {name} | {d:g} | ({', '.join(f'{c:.3f}' for c in centre)}) | (±{x:.3f}, {y:.3f}, {z:.3f}) "
+    return (f"| {d:g} | ({', '.join(f'{c:.3f}' for c in centre)}) | (±{x:.3f}, {y:.3f}, {z:.3f}) "
             f"| {hit:.3f} | {miss:.3f} | {tilt:.2f}° | {lat:.2f}° |")
 
 
 if __name__ == "__main__":
-    a, b = (optical(next(iter(BOARDS)))[s][1] for s in "LR")
+    sides = optical(next(iter(BOARDS)))
+    assert all(np.allclose(np.r_[optical(name)["R"]], np.r_[sides["R"]]) for name in BOARDS)
+    a, b = sides["L"][1], sides["R"][1]
     lines = [
         "# Sensors against the ball",
         "",
@@ -33,15 +34,15 @@ if __name__ == "__main__":
         f"Placement: each optical axis {TILT}° from vertical, the two {SPREAD}° apart in azimuth about straight back "
         f"(±{SPREAD/2:g}°), aimed at the centre of a {AIM:g} mm ball; {np.degrees(np.arccos(a @ b)):.1f}° between the axes. "
         "The ball rests on the three KU-B8 units, so a different diameter only moves its centre along z. "
-        "Both boards put the optical centre in the same place, so their rows match.",
+        f"The table holds for every board ({', '.join(BOARDS)}): they put the optical centre in the same place.",
         "",
         "Axes: x right, y forward, z up, mm. Lens: optical centre on the lens reference plane, relative to the ball centre (L at -x, R at +x). "
         "Gap: lens to the ball surface along the axis. Miss: axis to ball centre. Off-normal: axis against the line to the centre. "
         f"Spot latitude: where the axis meets the ball, negative below its equator; its azimuth is ±{SPREAD/2:g}° from straight back.",
         "",
-        "| Sensor | Ball Ø | Ball centre | Lens | Gap | Miss | Off-normal | Spot latitude |",
-        "|---|---|---|---|---|---|---|---|",
-        *(row(name, d) for name in BOARDS for d in DIAMETERS),
+        "| Ball Ø | Ball centre | Lens | Gap | Miss | Off-normal | Spot latitude |",
+        "|---|---|---|---|---|---|---|",
+        *(row(d, *sides["R"]) for d in DIAMETERS),
         "",
     ]
     Path(__file__).with_suffix(".md").write_text("\n".join(lines))
