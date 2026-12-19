@@ -60,6 +60,8 @@ GUARD_Y = (-5, 4)
 FOOT_CHAMFER = 1
 
 SENSOR_CLEAR = .3
+SENSOR_SLOT_CLEAR = .6
+SENSOR_SLOT_ROUND = .5
 SENSOR_PILOT = 3.5
 SENSOR_SEAT_R, SENSOR_SEAT_FPC_R, SENSOR_SEAT_CHAMFER = (2.5, 1.9), 2.1, .3
 SENSOR_SEAT_RUN, SENSOR_SEAT_FOOT, SENSOR_SEAT_FOOT_CHAMFER = SENSOR_PILOT+.5, 1.85, .5
@@ -186,7 +188,7 @@ def floor_openings():
     return cuts
 
 
-def btu_seats():
+def btu_seats(name):
     e = BTU_EDGE
     seats = []
     rim, end = BTU_RIM, BTU_END
@@ -197,8 +199,17 @@ def btu_seats():
         shadow = points.copy()
         shadow[:, 2] = BASE
         seats.append(Manifold.hull_points(np.vstack([points, shadow])))
+    seats[2] -= pcb_slots(name)
     inside = outline(0).extrude(MB_SEAT-BASE).translate([0, 0, BASE])
     return (Manifold.batch_boolean(seats, am.OpType.Add) ^ inside) - battery_rim()
+
+
+def pcb_slots(name):
+    c, r = SENSOR_SLOT_CLEAR, SENSOR_SLOT_ROUND
+    end = rect(-c, -PCB_TOP-c, LENGTH+2*c, BOARDS[name]["thickness"]+2*c)
+    end = end.offset(-r, am.JoinType.Round).offset(r, am.JoinType.Round)
+    slot = end.extrude(2*HALF).translate([0, 0, -HALF]).rotate([90, 0, 90])
+    return Manifold.batch_boolean([slot.transform(pose(name, side)) for side in "LR"], am.OpType.Add)
 
 
 def grooves():
@@ -382,7 +393,7 @@ def shell(name):
     cavity, lip = wall_profiles()
     inside = cavity.extrude(SPLIT-FLOOR+.01).translate([0, 0, FLOOR])
     tongue = lip.extrude(LIP_HEIGHT).translate([0, 0, SPLIT])
-    case = skin() - inside + tongue + supports() + btu_seats()
+    case = skin() - inside + tongue + supports() + btu_seats(name)
     case = case - screw_holes() - pair(wheel_window())
     case = case - floor_openings() - grooves() - battery_pocket(cavity) - pilots()
     case = sensor_mounts(case, name)
