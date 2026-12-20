@@ -12,7 +12,7 @@ Replacement shell for the efog Endgame trackball: new top and bottom shells and 
 - `uv run --project .agents/skills/am wheel/wheel.py` builds `wheel/wheel.3mf` from `wheel/wheel_base.3mf`.
 - `shell/top_blank.py` holds the shared outline, screw seats, plungers and openings that `top.py` and `bottom.py` import.
 - The pressed-hinge check reads `shell/flexures/hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them).
-- `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
+- `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; remove an item when done.
 - `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
 
@@ -29,10 +29,9 @@ Replacement shell for the efog Endgame trackball: new top and bottom shells and 
 - No test prints (user): shells and wheels are ordered once, so every fit must be right from spec and measured data.
 
 ## Records
-Docs hold what the meshes and code cannot show: rules, the user's decisions and their reasons, specs of the parts we buy or reuse. Each fact has one home.
+Docs hold what the meshes and code cannot show: rules and specs of the parts we buy or reuse. Each fact has one home.
 - Geometry of our parts (positions, sizes, clearances, how a feature looks) lives in the model scripts, base meshes, KiCad files and `tools/assembly.py`; a doc names the feature or the constant (`ENCODERS`) and leaves the numbers there.
-- Measurements of a change go in its commit message.
-- `docs/log.md`: one line per finished item: what changed, the user's decision and its reason, the commit.
+- A change's measurements, the user's decision and its reason go in its commit message.
 - Docs cite files in this repo only when git tracks them (`tmp/` is git-ignored), and files outside it by their repo or path; a commit that removes or renames a file updates every doc that names it.
 - A modelling gotcha that holds for any part goes into the `am` skill; one for a single part goes into the todo item that needs it.
 
