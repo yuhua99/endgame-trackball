@@ -174,7 +174,10 @@ def floor_openings():
     r, c = OPENING_R, OPENING_BEVEL
     opening = Section([[(0, BASE-.01), (r+c+.01, BASE-.01), (r, BASE+c),
                         (r, FLOOR+.01), (0, FLOOR+.01)]]).revolve(360)
-    cuts = opening.translate([0, BALL_Y, 0])
+    return opening.translate([0, BALL_Y, 0]) + btu_cuts()
+
+
+def btu_cuts():
     tilt = np.radians(BTU_TILT)
     reach = CHANNEL_R*np.sin(tilt)+.01
     floor, rim = BTU_FLOOR, BTU_RIM
@@ -183,9 +186,7 @@ def floor_openings():
     cup = Section([[(0, -floor-h), (CHANNEL_R, -floor-h), (CHANNEL_R+h, -floor),
                     (BTU_BORE-k, -floor), (BTU_BORE, -floor+k), (BTU_BORE, -rim-e),
                     (BTU_BORE+e+.01, -rim+.01), (0, -rim+.01)]]).revolve(360)
-    for angle in BTU_ANGLES:
-        cuts += on_btu_axis(channel + cup, angle)
-    return cuts
+    return Manifold.batch_boolean([on_btu_axis(channel + cup, angle) for angle in BTU_ANGLES], am.OpType.Add)
 
 
 def btu_seats(name):
@@ -250,9 +251,11 @@ def battery_rim():
 def supports():
     posts = [post(center, MB_POST_R) for center in (*MB_HOLES, MB_CORNER)]
     posts += [foot(Section.circle(MB_POST_R, 180).translate(center)) for center in (MB_HOLES[0], MB_CORNER)]
-    posts = Manifold.batch_boolean(posts, am.OpType.Add) - battery_rim()
-    rails = rail(MB_HALF+LOCATOR_GAP, *LOCATOR_Y, LOCATOR_TOP) + rail(MB_INNER, *GUARD_Y, MB_SEAT)
-    return posts + pair(rails)
+    return Manifold.batch_boolean(posts, am.OpType.Add) - battery_rim() + rails()
+
+
+def rails():
+    return pair(rail(MB_HALF+LOCATOR_GAP, *LOCATOR_Y, LOCATOR_TOP) + rail(MB_INNER, *GUARD_Y, MB_SEAT))
 
 
 def trilobe():
