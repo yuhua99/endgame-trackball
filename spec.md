@@ -40,10 +40,9 @@ SW9 beside the USB-C, pushed sideways toward the front wall. Footprint `KEY-SMD_
 - Its reset switch SW9 (`mb_44` in `tools/assembly.py`) is a 4.5 × 4.5 box, not the TS-1010 shape.
 - The `.3mf` is the source: its switches are the D2LS-21 model (`eccc697`) and its rear corners are cut to the KiCad outline (`01ac7c7`); the STEP beside it has neither. Converting the STEP again would undo both.
 
-## Fasteners and magnets
+## Fasteners
 Stock efog hardware, reused.
 - Heat-set insert M2×3.5×2.5: OD 3.5, length 2.5.
-- Magnet Ø4×2.
 
 ## M2 self-tap hole
 Trilobe hole for an M2 screw tapping directly into MJF PA12, the profile of `trilobe()` in `shell/bottom.py`: inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.

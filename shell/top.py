@@ -1,4 +1,4 @@
-"""New C shell with integral flexures. Run with uv run --project .agents/skills/am --with shapely shell/top.py."""
+"""Top shell with integral flexures. Run with uv run --project .agents/skills/am --with shapely shell/top.py."""
 import json
 from pathlib import Path
 

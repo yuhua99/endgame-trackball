@@ -1,24 +1,24 @@
 # AGENTS.md
 
-Fork of the efog Endgame trackball: keep the stock scroll wheels at the two rear bottom corners on the stock encoder boards (EC05E), with a thicker wheel running in printed PA12 bearings instead of the MR63ZZ ball bearings.
+Replacement shell for the efog Endgame trackball: new top and bottom shells and scroll wheels on the stock PCBs, FPCs and hardware. One bottom per sensor (PAW3395, PMW3610), the sensors aimed at the ball centre; the ball on Rexroth KU-B8 units or our own BTU; the stock scroll wheels at the two rear bottom corners on the stock encoder boards (EC05E), with a thicker wheel running in printed PA12 bearings instead of the MR63ZZ ball bearings.
 
 ## Layout
-- `ref/` — read-only references: stock shells in `ref/original/`, motherboard, sensor-board and encoder-board 3D, datasheet images. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
+- `ref/` — read-only references: stock shells in `ref/original/`, motherboard and encoder-board 3D, datasheet images. Exception: `ref/endgame_motherboard_3d.3mf` is the motherboard 3D's source and is ahead of its STEP (`spec.md`, Motherboard 3D).
 - `../endgame-trackball-hardware/` — stock KiCad (separate repo, read-only). Our motherboard is rev7; its `trackball.kicad_pcb` is rev10, close enough for outline and encoder FPC. The stock encoder board is `encoders-upgrade/encoders_upgrade.kicad_pcb`.
-- New C: edit `PAIRS` in `shell/hinges.py`. Run `uv run --project .agents/skills/am --with shapely shell/top.py` to rebuild the fused `shell/top.3mf` and the individual hinges and press plan in `shell/flexures/`.
-- `sensor/paw3395.py` and `sensor/pmw3610.py` build each sensor board with its chip, chip-side parts and lens as one body per side (`sensor/*.3mf`); `sensor/board.py` holds both boards' KiCad numbers (`BOARDS`), the PMW3610 package, the heights, the placement (`pose()`) and `optical()`, the optical centre and axis per side; `sensor/paw3395_chip.3mf` is the stock PAW3395 package in board coordinates (fixed base). `shell/bottom.py` builds one bottom per sensor (`shell/bottom_<sensor>.3mf`). `sensor/mixer_matrix.py` prints the firmware mixer matrices from the placement.
+- Top shell: edit `PAIRS` in `shell/hinges.py`. Run `uv run --project .agents/skills/am --with shapely shell/top.py` to rebuild the fused `shell/top.3mf` and the individual hinges and press plan in `shell/flexures/`.
+- `sensor/paw3395.py` and `sensor/pmw3610.py` build each sensor board with its chip and chip-side parts as one body per side (`sensor/*.3mf`); `sensor/board.py` holds both boards' KiCad numbers (`BOARDS`), the PMW3610 package, the heights, the placement (`pose()`) and `optical()`, the optical centre and axis per side; `sensor/paw3395_chip.3mf` is the stock PAW3395 package in board coordinates (fixed base). `shell/bottom.py` builds one bottom per sensor (`shell/bottom_<sensor>.3mf`). `sensor/mixer_matrix.py` prints the firmware mixer matrices from the placement.
 - `btu/ryecat_btu_top.3mf`, `btu/ryecat_btu_bottom.3mf`, `btu/ball_counter.3mf`: our own BTU design (user); keep.
 - `btu/ku_b8.py` holds the BTU cup placement (`BTU_ANGLES`, `BTU_TILT`, `BTU_RIM`), models the Rexroth KU-B8 ball transfer unit, places the three in the bottom's cups (`placed()`) and gives the ball centre for any ball diameter (`ball_centre()`); run it to write `btu/ku_b8.3mf`.
 - `uv run --project .agents/skills/am wheel/wheel.py` builds `wheel/wheel.3mf` from `wheel/wheel_base.3mf`.
 - `shell/top_blank.py` holds the shared outline, screw seats, plungers and openings that `top.py` and `bottom.py` import.
-- The pressed-hinge check reads `shell/flexures/hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them). The first-stage top, its hinges and wheel are in tag `intermediate-01`.
+- The pressed-hinge check reads `shell/flexures/hinges.3mf` and `plan.json` (`eb` at the moving post, `ef` at the frame, `free` between them).
 - `todo.md` — open work and the exceptions the user accepted that are not assembly clashes. Read before starting; move an item to `docs/log.md` when done.
-- `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry or a PCB.
+- `CODING_STANDARDS.md` — design rules from the user's decisions. Read and apply it before changing geometry.
 - `spec.md` — dimensions of the parts we buy or reuse. Read before modelling a fit, a hole, or a footprint.
 
 ## Scope
 - Change: top/bottom shell, scroll wheel.
-- Keep: motherboard, stock encoder boards and their FPC, stock floor openings, everything not touched by the wheel.
+- Keep: every stock PCB (motherboard, sensor boards, encoder boards) and FPC, the stock hardware, the stock floor openings.
 - One wheel per rear corner, on the stock encoder board; the rear corner is concentric with the wheel axis. The two boards are turned about the axis, not mirrored (`ENCODERS` in `tools/assembly.py`).
 
 ## Manufacturing

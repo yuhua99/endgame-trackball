@@ -1,4 +1,4 @@
-"""Sensor board, chip, chip-side parts and lens as one body per side, placed by the sensor layout (pose).
+"""Sensor board, chip and chip-side parts as one body per side, placed by the sensor layout (pose).
 
 The PCB is drawn from its KiCad board in ../endgame-trackball-hardware (BOARDS, mm from the outline's corner, y down,
 seen from the chip side): outline, chip cutout and screw holes at the stackup thickness; solder fills the 16 lead

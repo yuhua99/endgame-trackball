@@ -2,7 +2,7 @@
 
 Open work. Finished items, with the user's decisions, are in `docs/log.md`.
 
-- New C before ordering: check the 0.7 leaf-thickness and 0.5 key-slot DFM warnings and wheel powder removal.
+- Top shell before ordering: check the 0.7 leaf-thickness and 0.5 key-slot DFM warnings and wheel powder removal.
 
 ## Accepted exceptions
 
