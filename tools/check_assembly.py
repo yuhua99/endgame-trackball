@@ -70,7 +70,7 @@ def nub_tip(top, switch):
 
 
 def main():
-    hinges = am.load("shell/curve_flexures/hinges.3mf")
+    hinges = am.load("shell/flexures/hinges.3mf")
     bad = 0
     for parts in (hinges, *(am.load(path) for path in SOURCES)):
         for label, m in parts.items():
@@ -111,7 +111,7 @@ def main():
             print(f"sw{s}: preload {preload:.3f} (expected 0.2)")
             bad += 1
     nub = min(tips)
-    with open("shell/curve_flexures/plan.json") as source:
+    with open("shell/flexures/plan.json") as source:
         plan = json.load(source)
     if len(hinges) != 32 or hinges.keys() != plan.keys():
         raise ValueError("expected 32 matching hinges and plans")

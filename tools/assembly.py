@@ -18,7 +18,7 @@ SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
 ENCODERS = {"R": ((31.93, -40.38), -90), "L": ((-31.93, -40.38), -180)}
 
 SENSORS = ("paw3395", "pmw3610")
-SOURCES = (*(f"shell/bottom_clean_{s}.3mf" for s in SENSORS), "shell/top_curve.3mf", "wheel/wheel_curve.3mf",
+SOURCES = (*(f"shell/bottom_{s}.3mf" for s in SENSORS), "shell/top.3mf", "wheel/wheel.3mf",
            *(f"sensor/{s}.3mf" for s in SENSORS))
 
 
@@ -36,8 +36,8 @@ def load(sensor):
     z -0.2; wheelR/wheelL (scroll wheel) on each axis, turned with the board so its hex lies in the EC05E hex hole.
     """
     units = {
-        "bottom": {"bottom": am.load(f"shell/bottom_clean_{sensor}.3mf")[f"bottom_clean_{sensor}"]},
-        "top": {"top": am.load("shell/top_curve.3mf")["top_curve_0"]},
+        "bottom": {"bottom": am.load(f"shell/bottom_{sensor}.3mf")[f"bottom_{sensor}"]},
+        "top": {"top": am.load("shell/top.3mf")["top_0"]},
         "mb": {},
         "sensor": {},
         "btu": {f"btu{i}": m for i, m in enumerate(placed())},
@@ -52,7 +52,7 @@ def load(sensor):
         units["sensor"][label] = m.trim_by_plane(list(n), d)
         units["sensor"][f"{label[:-1]}chip{label[-1]}"] = m.trim_by_plane(list(-n), -d)
     board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoders_upgrade_3d.3mf").values()))
-    wheel = am.load("wheel/wheel_curve.3mf")["wheel_0"]
+    wheel = am.load("wheel/wheel.3mf")["wheel_0"]
     for side, ((x, y), turn) in ENCODERS.items():
         units[f"enc{side}"] = {f"{n}{side}": m.rotate([0, 0, turn]).translate([x, y, -0.2]) for n, m in board.items()}
         units[f"wheel{side}"] = {f"wheel{side}": wheel.rotate([0, 0, turn]).translate([x, y, 0])}

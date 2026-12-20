@@ -1,4 +1,4 @@
-"""New C shell with integral flexures. Run with uv run --project .agents/skills/am --with shapely shell/top_curve.py."""
+"""New C shell with integral flexures. Run with uv run --project .agents/skills/am --with shapely shell/top.py."""
 import json
 from pathlib import Path
 
@@ -15,7 +15,7 @@ from top_blank import (
     usb_opening, wheel_opening,
 )
 from assembly import CURVE_SHAFT_R, merge
-from curve_hinges import BASE, THICK, hinges
+from hinges import BASE, THICK, hinges
 
 BORE_R = CURVE_SHAFT_R + .1
 
@@ -25,7 +25,7 @@ GAP = 0.5
 HALF_DIVIDER = 0.75 + GAP
 KEY_RADIUS = 28.966  # Before corner smoothing; the finished ring is narrower.
 TIP_SUM = 40.25 - 49.6
-SEAT_FILLET = 1.5 + .205  # The clean bottom lip's seat fillet plus its fit.
+SEAT_FILLET = 1.5 + .205  # The bottom lip's seat fillet plus its fit.
 STOP_TRAVEL = .7
 # Right-side key-edge points (x, y, outward normal) of the overtravel tabs, three around each plunger.
 STOPS = [
@@ -242,7 +242,7 @@ if __name__ == "__main__":
     leaves, plan = hinges(parts["Frame"], parts["Keys"])
     shell = merge([*parts.values(), *leaves.values()])
     assert shell.status().name == "NoError" and len(shell.decompose()) == 1
-    output = Path(__file__).with_name("curve_flexures")
+    output = Path(__file__).with_name("flexures")
     am.export(leaves, output / "hinges.3mf")
     (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
-    am.export({"top_curve_0": shell}, Path(__file__).with_suffix(".3mf"))
+    am.export({"top_0": shell}, Path(__file__).with_suffix(".3mf"))

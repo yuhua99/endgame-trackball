@@ -12,10 +12,10 @@ A replacement shell for the efog Endgame trackball. It takes the stock PCBs as t
 ## Files
 | File | Part |
 |---|---|
-| `shell/top_curve.3mf` | Top shell |
-| `shell/bottom_clean_paw3395.3mf` | Bottom shell, PAW3395 |
-| `shell/bottom_clean_pmw3610.3mf` | Bottom shell, PMW3610 |
-| `wheel/wheel_curve.3mf` | Scroll wheel (print two) |
+| `shell/top.3mf` | Top shell |
+| `shell/bottom_paw3395.3mf` | Bottom shell, PAW3395 |
+| `shell/bottom_pmw3610.3mf` | Bottom shell, PMW3610 |
+| `wheel/wheel.3mf` | Scroll wheel (print two) |
 | `btu/ryecat_btu_top.3mf`, `btu/ryecat_btu_bottom.3mf` | Our BTU |
 | `btu/ball_counter.3mf` | Plate for counting the BTU's 1 mm balls |
 

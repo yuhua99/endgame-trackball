@@ -1,4 +1,4 @@
-"""Shared shell geometry: outline, screw seats, plungers and openings imported by top_curve.py and bottom_clean.py."""
+"""Shared shell geometry: outline, screw seats, plungers and openings imported by top.py and bottom.py."""
 import sys
 from pathlib import Path
 

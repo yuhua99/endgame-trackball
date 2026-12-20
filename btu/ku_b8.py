@@ -1,4 +1,4 @@
-"""Rexroth KU-B8-OFK ball transfer unit (spec.md) in the clean bottom's three cups, and the ball the units carry.
+"""Rexroth KU-B8-OFK ball transfer unit (spec.md) in the bottom's three cups, and the ball the units carry.
 
 The cups' axes, tilted BTU_TILT at the azimuths BTU_ANGLES, meet at (0, BALL_Y, BALL_Z); the flange underside, the
 unit's mounting face, sits on the cup rim at BTU_RIM along the cup axis.

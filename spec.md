@@ -46,4 +46,4 @@ Stock efog hardware, reused.
 - Magnet Ø4×2.
 
 ## M2 self-tap hole
-Trilobe hole for an M2 screw tapping directly into MJF PA12, the profile of `trilobe()` in `shell/bottom_clean.py`: inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.
+Trilobe hole for an M2 screw tapping directly into MJF PA12, the profile of `trilobe()` in `shell/bottom.py`: inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.

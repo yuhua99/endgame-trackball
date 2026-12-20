@@ -1,4 +1,4 @@
-"""Build the bottom shell per sensor: uv run --project .agents/skills/am shell/bottom_clean.py [paw3395 | pmw3610 ...]."""
+"""Build the bottom shell per sensor: uv run --project .agents/skills/am shell/bottom.py [paw3395 | pmw3610 ...]."""
 import sys
 from pathlib import Path
 
@@ -406,4 +406,4 @@ if __name__ == "__main__":
     for name in sys.argv[1:] or BOARDS:
         case = shell(name)
         assert case.status().name == "NoError" and len(case.decompose()) == 1
-        am.export({f"bottom_clean_{name}": case}, Path(__file__).with_name(f"bottom_clean_{name}.3mf"))
+        am.export({f"bottom_{name}": case}, Path(__file__).with_name(f"bottom_{name}.3mf"))

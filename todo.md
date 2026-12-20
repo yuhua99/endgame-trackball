@@ -9,4 +9,4 @@ Open work. Finished items, with the user's decisions, are in `docs/log.md`.
 The user accepted these; reviewers leave them. Accepted assembly clashes are in `ACCEPTED` in `tools/check_assembly.py`.
 - Front wall: the reset tongue is on the left only, at the switch; nothing mirrors it on the right (user: as the stock).
 - Encoder-board M2 screws: the outer pan head almost touches the FPC connector, at the stock hole position.
-- Clean bottom: where a motherboard post meets a BTU seat (front pair, rear), the post's top chamfer (`SEAT_CHAMFER`) runs into the seat's flat top and stops; left as is (user: fine under the board).
+- Bottom: where a motherboard post meets a BTU seat (front pair, rear), the post's top chamfer (`SEAT_CHAMFER`) runs into the seat's flat top and stops; left as is (user: fine under the board).
