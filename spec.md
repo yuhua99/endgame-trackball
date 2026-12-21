@@ -1,13 +1,11 @@
 # Part specs
 
-Dimensions of the parts we buy or reuse, with sources. Model geometry (positions, clearances) lives in the meshes, the KiCad files and `tools/assembly.py`, not here; Motherboard 3D lists where its mesh differs from the real board.
+Dimensions of the parts we buy or reuse, with sources. Model geometry (positions, clearances) lives in the meshes, the KiCad files, `tools/layout.py` and `tools/assembly.py`, not here; Motherboard 3D lists where its mesh differs from the real board.
 
 ## Encoder board: stock efog `encoders-upgrade`
 One per rear bottom corner, reused as is: `../endgame-trackball-hardware/encoders-upgrade/encoders_upgrade.kicad_pcb`.
-- Board 24 × 9 × 1.6, R4 corners; KiCad board origin (134.774599, 96.202701). The EC05E footprint at (149.4128, 99.90109) is the scroll axis.
-- 2 × M2 holes Ø2.1 at board-local (3.73, 2.57) and (20.9, 6.15) (KiCad u right, v down), 17.54 apart. Board window under the EC05E about 4.2 × 4.0.
-- FPC connector JS AFH34-S08FIA-1H (8P 0.5 mm, stock pinout) at board-local (5.22, 6.72), turned 180°.
-- `ref/encoder_pcb.3mf` is the source, ahead of its STEP: the `kicad-cli pcb export step --board-only` STEP has the bounding box as its outline (the Edge.Cuts has a 0.013 gap), 1.51 thickness and no M2 holes. The `.3mf` has the Edge.Cuts outline, 1.6 thickness, the M2 holes, and the EC05E and FPC connector as outline boxes (EC05E hex bore 1.75 across flats); its origin is the axis, y = −KiCad y.
+- FPC connector JS AFH34-S08FIA-1H (8P 0.5 mm, stock pinout).
+- `ref/encoder_pcb.3mf` is the source; a `kicad-cli pcb export step --board-only` STEP would lose the outline (the Edge.Cuts has a 0.013 gap), the 1.6 thickness and the M2 holes. The `.3mf` has the Edge.Cuts outline, the M2 holes, and the EC05E and FPC connector as outline boxes (EC05E hex bore 1.75 across flats); its origin is the axis, y = −KiCad y.
 
 ## Encoder: Alps EC05E1220401
 Source: Alps EC05E catalog drawings `ref/alps_ec05e_dimensions.png`, `ref/alps_ec05e_mounting.png`.
@@ -18,9 +16,6 @@ Source: Alps EC05E catalog drawings `ref/alps_ec05e_dimensions.png`, `ref/alps_e
 Three carry the ball; modelled in `ref/rexroth.py`. Bosch Rexroth R0530 108 10, sheet steel housing, no felt seal. Source: Bosch Rexroth catalogue R999000498 (2016-07), p. 12–13.
 - Load ball dw 7.938; housing D 12.6 ±0.055; flange D1 17.0.
 - Heights from the mounting face (the flange underside): ball top h 4.8 ±0.15, flange top a 1.9, cover lip top b 3.2. H 11.2 runs from the ball top to the housing bottom, so the housing ends 6.4 below the mounting face. The ball centre is h − dw/2 = 0.83 above the mounting face.
-- The cover lip diameter is not dimensioned.
-- Press-fit bore in 2 mm sheet steel: 12.57 +0.03.
-- Load capacity C 130 N, C0 250 N.
 
 ## Motherboard switches: Omron D2LS-21
 The 8 button switches on the motherboard. The KiCad footprint is `SW-SMD_TC-5608-Y`, the same pad pattern. Source: Omron datasheet B122-E1, drawing in `ref/omron_d2ls_drawing.png`.
@@ -38,7 +33,7 @@ SW9 beside the USB-C, pushed sideways toward the front wall. Footprint `KEY-SMD_
 `ref/endgame_motherboard_3d.3mf` differs from the board we have:
 - It is drawn from the rev10 KiCad; our board is rev7. The clashes this causes are in `ACCEPTED` in `tools/check_assembly.py`.
 - Its reset switch SW9 (`mb_44` in `tools/assembly.py`) is a 4.5 × 4.5 box, not the TS-1010 shape.
-- The `.3mf` is the source: its switches are the D2LS-21 model (`eccc697`) and its rear corners are cut to the KiCad outline (`01ac7c7`); the STEP beside it has neither. Converting the STEP again would undo both.
+- The `.3mf` is the source: its switches are the D2LS-21 model (`eccc697`) and its rear corners are cut to the KiCad outline (`01ac7c7`); the stock STEP has neither.
 
 ## Fasteners
 Stock efog hardware, reused.
