@@ -8,9 +8,9 @@ from pathlib import Path
 import am
 from am import Manifold
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("sensor", "btu")]
-from sensor_board import PCB_TOP, pose
-from ku_b8 import placed
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ref"))
+from sensor_board import PCB_TOP
+from layout import placed, pose
 
 CURVE_SHAFT_R = 1.8
 SWITCHES = ("9", "20", "28", "35", "63", "65", "66", "70")
@@ -19,7 +19,7 @@ ENCODERS = {"R": ((31.93, -40.38), -90), "L": ((-31.93, -40.38), -180)}
 
 SENSORS = ("paw3395", "pmw3610")
 SOURCES = (*(f"shell/bottom_{s}.3mf" for s in SENSORS), "shell/top.3mf", "wheel/wheel.3mf",
-           *(f"sensor/{s}.3mf" for s in SENSORS))
+           *(f"ref/{s}.3mf" for s in SENSORS))
 
 
 def merge(ms):
@@ -45,12 +45,14 @@ def load(sensor):
     for k, m in am.load("ref/endgame_motherboard_3d.3mf").items():
         i = k.rsplit("_", 1)[1]
         units["mb"]["mb" if i == "0" else f"sw{i}" if i in SWITCHES else f"mb_{i}"] = m
-    for label, m in am.load(f"sensor/{sensor}.3mf").items():
-        world = pose(sensor, label[-1])
+    part = am.load(f"ref/{sensor}.3mf")[sensor]
+    for side in "LR":
+        world = pose(sensor, side)
+        m = part.transform(world)
         n = world[:, 2]
         d = n @ world @ [0, 0, -PCB_TOP-.01, 1]
-        units["sensor"][label] = m.trim_by_plane(list(n), d)
-        units["sensor"][f"{label[:-1]}chip{label[-1]}"] = m.trim_by_plane(list(-n), -d)
+        units["sensor"][f"{sensor}{side}"] = m.trim_by_plane(list(n), d)
+        units["sensor"][f"{sensor}chip{side}"] = m.trim_by_plane(list(-n), -d)
     board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoder_pcb.3mf").values()))
     wheel = am.load("wheel/wheel.3mf")["wheel_0"]
     for side, ((x, y), turn) in ENCODERS.items():

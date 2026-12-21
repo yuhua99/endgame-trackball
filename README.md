@@ -4,7 +4,7 @@ A replacement shell for the efog Endgame trackball. It takes the stock PCBs as t
 
 ## Features
 - Two sensor versions, PAW3395 and PMW3610, each with its own bottom shell.
-- Sensors aimed at the ball centre: on the stock shell the optical axes miss the ball centre; here both sensor boards are placed so each axis passes through it. `sensor/ball_table.md` lists the sensor position and angles for each ball size.
+- Sensors aimed at the ball centre: on the stock shell the optical axes miss the ball centre; here both sensor boards are placed so each axis passes through it. `tools/ball_table.md` lists the sensor position and angles for each ball size.
 - Takes Rexroth KU-B8 ball transfer units, or our own BTU (`btu/`), a drop-in replacement for the Rexroth units.
 - Stock scroll wheels at the two rear corners, running in PA12 plain bearings in the shell instead of MR63ZZ ball bearings.
 - Top-shell buttons on printed flexure hinges.

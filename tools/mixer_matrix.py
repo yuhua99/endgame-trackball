@@ -1,4 +1,4 @@
-"""Firmware mixer matrices for both sensors: uv run --project .agents/skills/am sensor/mixer_matrix.py
+"""Firmware mixer matrices for both sensors: uv run --project .agents/skills/am tools/mixer_matrix.py
 
 The two DTS blocks per sensor are alternatives; the current position-only mixer supports neither.
 Inputs are driver dx, dy with the axis signs per side (SIGNS) inferred from the red ball log with the stock PMW3610
@@ -10,7 +10,8 @@ The 3x2 pair splits one joint least-squares estimate across both sensors.
 """
 import numpy as np
 
-import sensor_board as board
+import layout
+from sensor_board import BOARDS
 
 SCALE = 1024
 SIGNS = {"L": (1, -1), "R": (-1, 1)}
@@ -18,8 +19,8 @@ SIGNS = {"L": (1, -1), "R": (-1, 1)}
 
 def projections(name):
     rotation_axes = np.eye(3)[[1, 0, 2]]
-    for side, (_, axis) in board.optical(name).items():
-        yield (board.pose(name, side)[:, :2]*SIGNS[side]).T @ np.cross(rotation_axes, -axis).T
+    for side, (_, axis) in layout.optical(name).items():
+        yield (layout.pose(name, side)[:, :2]*SIGNS[side]).T @ np.cross(rotation_axes, -axis).T
 
 
 def emit(label, matrices):
@@ -31,7 +32,7 @@ def emit(label, matrices):
 
 
 if __name__ == "__main__":
-    for name in board.BOARDS:
+    for name in BOARDS:
         pair = list(projections(name))
         emit(f"{name} 2x2 pointer", [np.linalg.inv(p[:, :2])/2 for p in pair])
         emit(f"{name} 3x2 pointer + twist", np.hsplit(np.linalg.pinv(np.vstack(pair)), 2))

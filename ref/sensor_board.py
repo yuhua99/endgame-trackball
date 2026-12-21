@@ -1,5 +1,5 @@
-"""Sensor board, chip and chip-side parts as one body per side, placed by the sensor layout (pose):
-uv run --project .agents/skills/am sensor/sensor_board.py writes sensor/paw3395.3mf and sensor/pmw3610.3mf.
+"""Sensor board, chip and chip-side parts as one body in the board's local coordinates:
+uv run --project .agents/skills/am ref/sensor_board.py writes ref/paw3395.3mf and ref/pmw3610.3mf.
 
 The PCB is drawn from its KiCad board in ../endgame-trackball-hardware (BOARDS, mm from the outline's corner, y down,
 seen from the chip side): outline, chip cutout and screw holes at the stackup thickness; solder fills the 16 lead
@@ -8,26 +8,17 @@ ball), from PixArt's assembly drawings: PCB_TOP is the PCB's chip side, LENS_PLA
 local z is minus the height. The lens (LENSES) is joined to the chip; it does not move the optical centre.
 
 PAW3395DM-T6QU on efog's paw3395-bb board: the chip is the stock board's package model in these coordinates
-(ref/paw3395_chip.3mf; efog's KiCad uses PMW3360.step); it matches the PAW3395 datasheet: top 9.81 above the navigation
+(paw3395_chip.3mf; efog's KiCad uses PMW3360.step); it matches the PAW3395 datasheet: top 9.81 above the navigation
 surface, lead frame 0.70 under it, 16.20 x 9.10 body, 10.90 at the lead shoulders, 1.52 past pin 1.
 PMW3610DM-SUDU on efog's pmw3610_bb board: the chip is PMW3610, from the PMW3610DM-SUDU outline drawing: top 9.05 above
 the navigation surface, the lead frame on the LM18-LSI posts at 8.35.
-
-Layout (user): each board's optical axis runs through the centre of an AIM mm ball resting on the KU-B8 units, its
-optical centre on the lens plane LENS_PLANE from that ball; the axes TILT from the ball's south pole, the boards
-SPREAD apart about the rear unit's azimuth, mirrored about the yz plane, each board's KiCad y = 0 end toward the rear unit.
 """
-import sys
 from pathlib import Path
 
 import am
 import numpy as np
 from am import CrossSection as Section, Manifold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "btu"))
-from ku_b8 import BTU_ANGLES, ball_centre
-
-TILT, SPREAD, AIM = 46, 105, 53.5
 PCB_TOP = 7.40
 LENS_PLANE = 2.40
 WIDTH, LENGTH, CORNER = 15.0, 27.5, 2.5
@@ -83,16 +74,6 @@ def centre(name):
     return np.add(BOARDS[name]["optical"], BOARDS[name]["pin1"])
 
 
-def pose(name, side):
-    """3 x 4 matrix from the board's local coordinates (KiCad x, y; z minus the height) to the world."""
-    sign = -1 if side == "L" else 1
-    phi, tilt = np.radians(BTU_ANGLES[2] + sign*SPREAD/2), np.radians(TILT)
-    out = np.array([np.sin(tilt)*np.cos(phi), np.sin(tilt)*np.sin(phi), -np.cos(tilt)])
-    ey = sign*np.array([-np.sin(phi), np.cos(phi), 0])
-    rot = np.c_[np.cross(ey, -out), ey, -out]
-    return np.c_[rot, ball_centre(AIM) + out*AIM/2 - rot @ np.r_[centre(name), 0]]
-
-
 def pmw3610(pins):
     width, length, tip, top = LEAD
     body = [block(*b).translate([*pins[0], 0]) for b in PMW3610]
@@ -130,25 +111,11 @@ def body(name):
     x0, y0, x1, y1 = cutout(board)
     cuts = [Section.circle(board["hole"]/2).translate(h) for h in board["holes"]] + [Section.square([x1-x0, y1-y0]).translate([x0, y0])]
     pcb = (edge_cuts()-Section.batch_boolean(cuts, am.OpType.Add)).extrude(board["thickness"]).translate([0, 0, -PCB_TOP])
-    chip = am.load(Path(__file__).resolve().parents[1] / "ref/paw3395_chip.3mf")["paw3395_chip"] if name == "paw3395" else pmw3610(PINS+board["pin1"])
+    chip = am.load(Path(__file__).with_name("paw3395_chip.3mf"))["paw3395_chip"] if name == "paw3395" else pmw3610(PINS+board["pin1"])
     whole = Manifold.batch_boolean([pcb, chip, lens(name), *parts(name)], am.OpType.Add)
     return Manifold.compose([c for c in whole.decompose() if c.volume() > 0])  # the lens seals the package model's blind pin-1 hole
 
 
-def optical(name):
-    """{side: (optical centre on the lens reference plane, unit optical axis toward the ball)}; the centre from PixArt's PCB drawing."""
-    out = {}
-    for s in "LR":
-        world = pose(name, s)
-        out[s] = world @ np.r_[centre(name), -LENS_PLANE, 1], world[:, 2]
-    return out
-
-
-def build(name):
-    part = body(name)
-    return {name + s: part.transform(pose(name, s)) for s in "LR"}
-
-
 if __name__ == "__main__":
     for name in BOARDS:
-        am.export(build(name), Path(__file__).with_name(f"{name}.3mf"))
+        am.export({name: body(name)}, Path(__file__).with_name(f"{name}.3mf"))

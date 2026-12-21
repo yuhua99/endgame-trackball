@@ -9,10 +9,10 @@ from am import CrossSection as Section, Manifold
 from top_blank import AX, AY, FRONT, FRONT_R, HALF, REAR_R, SPLIT, WALL, box, cylinder, outline, pair, rect
 from assembly import ENCODERS
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "btu", "sensor")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "ref")]
 from wheel import HUB_R, R_OUT, Z0
-from sensor_board import BOARDS, LENGTH, PCB_TOP, body, edge_cuts, pose
-from ku_b8 import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis
+from sensor_board import BOARDS, LENGTH, PCB_TOP, body, edge_cuts
+from layout import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis, pose
 
 FLOOR = -.2
 BASE = FLOOR - 2.5
