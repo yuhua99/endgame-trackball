@@ -38,6 +38,3 @@ SW9 beside the USB-C, pushed sideways toward the front wall. Footprint `KEY-SMD_
 ## Fasteners
 Stock efog hardware, reused.
 - Heat-set insert M2×3.5×2.5: OD 3.5, length 2.5.
-
-## M2 self-tap hole
-Trilobe hole for an M2 screw tapping directly into MJF PA12, the profile of `trilobe()` in `shell/bottom.py`: inscribed Ø1.4, outer Ø2.2. Reuse this profile wherever a screw taps into the shell.
