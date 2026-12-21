@@ -9,19 +9,4 @@ A split top/bottom shell and scroll wheels for the efog Endgame trackball. Reuse
 - Fits our own BTU (`btu/`) in place of the Rexroth units.
 
 ## Print
-| Part | File | How |
-|---|---|---|
-| Top shell | `shell/top.3mf` | MJF PA12, heat-set inserts M2×3.5×2.5 |
-| Bottom shell | `shell/bottom_<sensor>.3mf` | MJF PA12, screws tap straight in |
-| Scroll wheel | `wheel/wheel.3mf` | MJF PA12, print two |
-| BTU (optional) | `btu/ryecat_btu_top.3mf`, `btu/ryecat_btu_bottom.3mf` | Resin; `btu/ball_counter.3mf` counts its 1 mm balls |
-
-FDM option: `shell/fdm_bottom_<sensor>.3mf` with the stock FDM cover `ref/original/FDM_shell.3mf` as the top; no inserts.
-
-## Rebuild
-```
-uv run --project .agents/skills/am shell/bottom.py
-uv run --project .agents/skills/am --with shapely shell/top.py
-uv run --project .agents/skills/am wheel/wheel.py
-uv run --project .agents/skills/am tools/check_assembly.py
-```
+MJF PA12, except `shell/fdm_bottom_<sensor>.3mf`: FDM, with the stock FDM cover `ref/original/FDM_shell.3mf` as the top.
