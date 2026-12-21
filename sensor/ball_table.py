@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from board import AIM, BOARDS, SPREAD, TILT, ball_centre, optical
+from sensor_board import AIM, BOARDS, SPREAD, TILT, ball_centre, optical
 from ku_b8 import BTU_ANGLES, load_ball
 
 DIAMETERS = (55, AIM, 52)

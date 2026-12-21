@@ -11,7 +11,7 @@ from assembly import ENCODERS
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("wheel", "btu", "sensor")]
 from wheel import HUB_R, R_OUT, Z0
-from board import BOARDS, LENGTH, PCB_TOP, body, edge_cuts, pose
+from sensor_board import BOARDS, LENGTH, PCB_TOP, body, edge_cuts, pose
 from ku_b8 import BALL_Y, BALL_Z, BTU_ANGLES, BTU_RIM, BTU_TILT, on_btu_axis
 
 FLOOR = -.2

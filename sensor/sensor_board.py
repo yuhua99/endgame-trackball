@@ -1,11 +1,17 @@
-"""Sensor board, chip and chip-side parts as one body per side, placed by the sensor layout (pose).
+"""Sensor board, chip and chip-side parts as one body per side, placed by the sensor layout (pose):
+uv run --project .agents/skills/am sensor/sensor_board.py writes sensor/paw3395.3mf and sensor/pmw3610.3mf.
 
 The PCB is drawn from its KiCad board in ../endgame-trackball-hardware (BOARDS, mm from the outline's corner, y down,
 seen from the chip side): outline, chip cutout and screw holes at the stackup thickness; solder fills the 16 lead
 holes. Its chip-side parts (PARTS) are boxes on their footprints. Heights are above the navigation surface (the
 ball), from PixArt's assembly drawings: PCB_TOP is the PCB's chip side, LENS_PLANE the lens reference plane; a board's
-local z is minus the height. The PAW3395 chip is the stock board's package model in these coordinates
-(paw3395_chip.3mf). The lens (LENSES) is joined to the chip; it does not move the optical centre.
+local z is minus the height. The lens (LENSES) is joined to the chip; it does not move the optical centre.
+
+PAW3395DM-T6QU on efog's paw3395-bb board: the chip is the stock board's package model in these coordinates
+(ref/paw3395_chip.3mf; efog's KiCad uses PMW3360.step); it matches the PAW3395 datasheet: top 9.81 above the navigation
+surface, lead frame 0.70 under it, 16.20 x 9.10 body, 10.90 at the lead shoulders, 1.52 past pin 1.
+PMW3610DM-SUDU on efog's pmw3610_bb board: the chip is PMW3610, from the PMW3610DM-SUDU outline drawing: top 9.05 above
+the navigation surface, the lead frame on the LM18-LSI posts at 8.35.
 
 Layout (user): each board's optical axis runs through the centre of an AIM mm ball resting on the KU-B8 units, its
 optical centre on the lens plane LENS_PLANE from that ball; the axes TILT from the ball's south pole, the boards
@@ -124,7 +130,7 @@ def body(name):
     x0, y0, x1, y1 = cutout(board)
     cuts = [Section.circle(board["hole"]/2).translate(h) for h in board["holes"]] + [Section.square([x1-x0, y1-y0]).translate([x0, y0])]
     pcb = (edge_cuts()-Section.batch_boolean(cuts, am.OpType.Add)).extrude(board["thickness"]).translate([0, 0, -PCB_TOP])
-    chip = am.load(Path(__file__).with_name("paw3395_chip.3mf"))["paw3395_chip"] if name == "paw3395" else pmw3610(PINS+board["pin1"])
+    chip = am.load(Path(__file__).resolve().parents[1] / "ref/paw3395_chip.3mf")["paw3395_chip"] if name == "paw3395" else pmw3610(PINS+board["pin1"])
     whole = Manifold.batch_boolean([pcb, chip, lens(name), *parts(name)], am.OpType.Add)
     return Manifold.compose([c for c in whole.decompose() if c.volume() > 0])  # the lens seals the package model's blind pin-1 hole
 
@@ -141,3 +147,8 @@ def optical(name):
 def build(name):
     part = body(name)
     return {name + s: part.transform(pose(name, s)) for s in "LR"}
+
+
+if __name__ == "__main__":
+    for name in BOARDS:
+        am.export(build(name), Path(__file__).with_name(f"{name}.3mf"))

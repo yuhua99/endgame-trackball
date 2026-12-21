@@ -10,7 +10,7 @@ The 3x2 pair splits one joint least-squares estimate across both sensors.
 """
 import numpy as np
 
-import board
+import sensor_board as board
 
 SCALE = 1024
 SIGNS = {"L": (1, -1), "R": (-1, 1)}

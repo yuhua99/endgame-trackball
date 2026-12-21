@@ -9,7 +9,7 @@ import am
 from am import Manifold
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ("sensor", "btu")]
-from board import PCB_TOP, pose
+from sensor_board import PCB_TOP, pose
 from ku_b8 import placed
 
 CURVE_SHAFT_R = 1.8
