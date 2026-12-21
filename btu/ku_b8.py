@@ -36,12 +36,17 @@ def placed():
     return [on_btu_axis(unit().translate([0, 0, -BTU_RIM]), a) for a in BTU_ANGLES]
 
 
+def load_ball(angle):
+    """Centre of the load ball of the unit at this azimuth."""
+    t, a, depth = np.radians(BTU_TILT), np.radians(angle), BTU_RIM - CENTRE
+    return np.array([0, BALL_Y, BALL_Z]) + depth*np.array([np.sin(t)*np.cos(a), np.sin(t)*np.sin(a), -np.cos(t)])
+
+
 def ball_centre(diameter):
     """Centre of a ball of this diameter on the three load balls; the cup axes meet on the vertical through it."""
-    t = np.radians(BTU_TILT)
-    depth = BTU_RIM - CENTRE
-    reach = depth*np.sin(t)
-    return np.array([0, BALL_Y, BALL_Z - depth*np.cos(t) + np.sqrt(((diameter+DW)/2)**2 - reach**2)])
+    p = load_ball(BTU_ANGLES[0])
+    reach = np.hypot(p[0], p[1] - BALL_Y)
+    return np.array([0, BALL_Y, p[2] + np.sqrt(((diameter+DW)/2)**2 - reach**2)])
 
 
 if __name__ == "__main__":
