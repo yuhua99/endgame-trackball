@@ -10,5 +10,5 @@ A split top/bottom shell and scroll wheels for the efog Endgame trackball. Reuse
 
 ## Print
 MJF PA12, except:
-- `shell/fdm_bottom_<sensor>.3mf`: FDM, with the stock FDM cover `ref/original/FDM_shell.3mf` as the top.
+- `shell/fdm_bottom_<sensor>.3mf`: FDM, the stock FDM bottom case with our BTU cups and sensor mounts; compatible with stock top case.
 - `btu/`: SLA, with 1 mm and 6 mm balls.
