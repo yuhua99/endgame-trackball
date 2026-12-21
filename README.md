@@ -9,6 +9,8 @@ A split top/bottom shell and scroll wheels for the efog Endgame trackball. Reuse
 - Fits our own BTU (`btu/`) in place of the Rexroth units.
 
 ## Print
-MJF PA12, except:
+`shell/top.3mf`, `shell/bottom_<sensor>.3mf` and two of `wheel/wheel.3mf`, in MJF PA12.
+
+Optional:
 - `shell/fdm_bottom_<sensor>.3mf`: FDM, the stock FDM bottom case with our BTU cups and sensor mounts; compatible with stock top case.
 - `btu/`: SLA, with 1 mm and 6 mm balls.
