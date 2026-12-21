@@ -51,7 +51,7 @@ def load(sensor):
         d = n @ world @ [0, 0, -PCB_TOP-.01, 1]
         units["sensor"][label] = m.trim_by_plane(list(n), d)
         units["sensor"][f"{label[:-1]}chip{label[-1]}"] = m.trim_by_plane(list(-n), -d)
-    board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoders_upgrade_3d.3mf").values()))
+    board = dict(zip(("pcb", "enc", "fpc"), am.load("ref/encoder_pcb.3mf").values()))
     wheel = am.load("wheel/wheel.3mf")["wheel_0"]
     for side, ((x, y), turn) in ENCODERS.items():
         units[f"enc{side}"] = {f"{n}{side}": m.rotate([0, 0, turn]).translate([x, y, -0.2]) for n, m in board.items()}

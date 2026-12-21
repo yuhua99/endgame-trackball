@@ -67,7 +67,7 @@ SENSOR_SEAT_R, SENSOR_SEAT_FPC_R, SENSOR_SEAT_CHAMFER = (2.5, 1.9), 2.1, .3
 SENSOR_SEAT_RUN, SENSOR_SEAT_FOOT, SENSOR_SEAT_FOOT_CHAMFER = SENSOR_PILOT+.5, 1.85, .5
 POCKET_BOTTOM, POCKET_ROUND = -1.9, 1
 
-ENCODER_FILE = Path(__file__).resolve().parents[1] / "ref/encoders_upgrade_3d.3mf"
+ENCODER_FILE = Path(__file__).resolve().parents[1] / "ref/encoder_pcb.3mf"
 EC05E_AXIS = (14.638201, 3.698389)
 BOARD_HOLES = ((3.73, 2.57), (20.9, 6.15))
 BEARING_CLEAR, THRUST_R, THRUST_STEP = .1, 4.6, .3
