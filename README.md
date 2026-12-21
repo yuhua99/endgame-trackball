@@ -1,13 +1,13 @@
-# Endgame Trackball replacement shell
+# Endgame Split Shell
 
-A replacement shell for the efog Endgame trackball. It takes the stock PCBs as they are: motherboard, sensor boards, scroll-wheel encoder boards and their FPCs. Only the top shell, bottom shell and scroll wheels are new.
+A top and bottom shell and scroll wheels for the efog Endgame trackball, on the stock PCBs, FPCs and hardware.
 
-## Features
-- Two sensor versions, PAW3395 and PMW3610, each with its own bottom shell.
-- Sensors aimed at the ball centre: on the stock shell the optical axes miss the ball centre; here both sensor boards are placed so each axis passes through it. `tools/ball_table.md` lists the sensor position and angles for each ball size.
-- Takes Rexroth KU-B8 ball transfer units, or our own BTU (`btu/`), a drop-in replacement for the Rexroth units.
-- Stock scroll wheels at the two rear corners, running in PA12 plain bearings in the shell instead of MR63ZZ ball bearings.
-- Top-shell buttons on printed flexure hinges.
+## Differences from stock
+- Split shell: the top and bottom halves meet at a horizontal seam around the side wall, the bottom's lip inside the top, where the stock top cover wraps over the bottom tray.
+- One bottom shell per sensor, PAW3395 or PMW3610, with both sensor boards aimed so each optical axis passes through the ball centre. `tools/ball_table.md` lists where they sit for each ball size.
+- The ball rides on three Rexroth KU-B8 ball transfer units, or on our own BTU (`btu/`) in the same cups.
+- Scroll wheels: a thicker wheel with grip grooves and a printed hex shaft into the stock encoder, turning in PA12 plain bearings in the shells.
+- Buttons: the top shell presses the switches through printed flexure hinges.
 - FDM version: the stock efog FDM bottom tray with our BTU cups, sensor mounts and rails in place of its own, for the stock FDM cover. The stock tray's other parts (floor, holes, scroll-wheel corners, front motherboard posts) are kept as they are.
 
 ## Files
