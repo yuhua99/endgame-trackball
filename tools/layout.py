@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ref"))
-from ku_b8 import CENTRE, DW, unit
+from rexroth import CENTRE, DW, unit
 from sensor_board import LENS_PLANE, centre
 
 BALL_Y, BALL_Z = -6.9, 27.1

@@ -1,5 +1,5 @@
 """Rexroth KU-B8-OFK ball transfer unit (spec.md):
-uv run --project .agents/skills/am ref/ku_b8.py writes ref/ku_b8.3mf: one unit, mounting face at z 0, the ball up +z.
+uv run --project .agents/skills/am ref/rexroth.py writes ref/rexroth.3mf: one unit, mounting face at z 0, the ball up +z.
 """
 from pathlib import Path
 
@@ -21,4 +21,4 @@ def unit():
 if __name__ == "__main__":
     part = unit()
     assert part.status().name == "NoError" and len(part.decompose()) == 1
-    am.export({"ku_b8": part}, Path(__file__).with_suffix(".3mf"))
+    am.export({"rexroth": part}, Path(__file__).with_suffix(".3mf"))

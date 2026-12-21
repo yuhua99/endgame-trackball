@@ -15,7 +15,7 @@ Source: Alps EC05E catalog drawings `ref/alps_ec05e_dimensions.png`, `ref/alps_e
 - Hex shaft hole, 2.7 long: entry face 1.73 +0.05/0 across flats, far face 1.72 +0.03/−0.02.
 
 ## Ball transfer units: Rexroth KU-B8-OFK
-Three carry the ball; modelled in `ref/ku_b8.py`. Bosch Rexroth R0530 108 10, sheet steel housing, no felt seal. Source: Bosch Rexroth catalogue R999000498 (2016-07), p. 12–13.
+Three carry the ball; modelled in `ref/rexroth.py`. Bosch Rexroth R0530 108 10, sheet steel housing, no felt seal. Source: Bosch Rexroth catalogue R999000498 (2016-07), p. 12–13.
 - Load ball dw 7.938; housing D 12.6 ±0.055; flange D1 17.0.
 - Heights from the mounting face (the flange underside): ball top h 4.8 ±0.15, flange top a 1.9, cover lip top b 3.2. H 11.2 runs from the ball top to the housing bottom, so the housing ends 6.4 below the mounting face. The ball centre is h − dw/2 = 0.83 above the mounting face.
 - The cover lip diameter is not dimensioned.
