@@ -1,4 +1,5 @@
-"""Scroll wheel: the solid M-profile wheel (wheel_base.3mf) with six twisted windows through its web.
+"""Scroll wheel: an M profile revolved about the wheel axis, grip grooves on the rim, six twisted windows through its web
+and a printed hex shaft into the EC05E. Axis at the origin, hex corners on +x.
 
 Run from the repo root: uv run --project .agents/skills/am wheel/wheel.py
 """
@@ -12,6 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from assembly import CURVE_SHAFT_R
 
+R, RIM_Z, RIM_C = 13.2, 3.4, .8
+GROOVES, GROOVE_W, GROOVE_DEPTH, MOUTH_R = 36, .8, .8, .12
+HEX_AF, HEX_Z, HEX_C = 1.70, 1.4, .15
 Z0, Z1 = 6.6, 11.2
 R_IN, R_OUT = 3.9, 9.75
 N, W, SWEEP, TWIST = 6, 1.6, 50, 25
@@ -21,6 +25,31 @@ CONE_TOP_R = 4.0
 C = 0.3
 HUB_R, HUB_Z = 3.0, 4.4
 SHAFT_R, SHAFT_Z = 2.5, 17.0
+
+
+def grooved():
+    bottom = R - GROOVE_DEPTH + GROOVE_W/2
+    tool = CrossSection.square([2, GROOVE_W]).translate([bottom, -GROOVE_W/2]) + CrossSection.circle(GROOVE_W/2, 64).translate([bottom, 0])
+    tools = CrossSection.batch_boolean([tool.rotate(360/GROOVES*i) for i in range(GROOVES)], am.OpType.Add)
+    disk = (CrossSection.circle(R + .01, 720) - tools).offset(-MOUTH_R, JoinType.Round, circular_segments=64).offset(MOUTH_R, JoinType.Round, circular_segments=64)
+    return disk ^ CrossSection.circle(R, 720)
+
+
+def hex_shaft():
+    r = HEX_AF/3**.5
+    k = HEX_AF/(HEX_AF - 2*HEX_C)
+    shaft = CrossSection.circle(r, 6).extrude(HUB_Z - HEX_Z - HEX_C + .02).translate([0, 0, HEX_Z + HEX_C - .01])
+    tip = CrossSection.circle(r/k, 6).extrude(HEX_C, scale_top=(k, k)).translate([0, 0, HEX_Z])
+    return shaft + tip
+
+
+def base():
+    out, c = R + .5, RIM_C + .01
+    profile = [(0, HUB_Z), (HUB_R, HUB_Z), (HUB_R, Z0), (R_OUT, Z0), (R_OUT, RIM_Z), (R - c, RIM_Z),
+               (out, RIM_Z + out - R + c), (out, Z1 - out + R - c), (R - c, Z1), (SHAFT_R, Z1), (SHAFT_R, SHAFT_Z),
+               (0, SHAFT_Z)]
+    body = CrossSection([profile]).revolve(720).rotate([0, 0, .25]) ^ grooved().extrude(SHAFT_Z)
+    return body + hex_shaft()
 
 
 def blade():
@@ -63,7 +92,6 @@ def curve_wheel(wheel):
 
 
 if __name__ == "__main__":
-    base = am.load("wheel/wheel_base.3mf")["wheel_0"]
-    wheel = curve_wheel(base - windows() - chamfers())
+    wheel = curve_wheel(base() - windows() - chamfers())
     assert wheel.status().name == "NoError" and len(wheel.decompose()) == 1
     am.export({"wheel_0": wheel}, "wheel/wheel.3mf")
